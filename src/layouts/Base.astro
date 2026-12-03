@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import logo from "../assets/brand/sdg-airlines-logo.png";
 import { SITE, NAV, EXTERNAL, TOOLS, href, canonical } from "../lib/site";
 import "../styles/tokens.css";
 import "../styles/base.css";
@@ -48,8 +50,8 @@ const current = (itemHref: string) =>
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
 
-    <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)" />
+    {/* One theme colour: the site is light by design, not by preference. */}
+    <meta name="theme-color" content="#f7f9fc" />
 
     <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
     <link rel="sitemap" href={href("/sitemap-index.xml")} />
@@ -61,11 +63,16 @@ const current = (itemHref: string) =>
     <header class="masthead">
       <div class="shell shell--wide masthead__bar">
         <a class="brand" href={href("/")}>
-          <span class="brand__mark" aria-hidden="true">{SITE.awbPrefix}</span>
-          <span>
-            <span class="brand__name">{SITE.name}</span>
-            <span class="brand__sub">Port Virtual Lab · Simulation</span>
+          <span class="brand__plate">
+            <Image
+              src={logo}
+              alt="SDG Airlines"
+              widths={[150, 300]}
+              sizes="150px"
+              loading="eager"
+            />
           </span>
+          <span class="brand__sub">Port Virtual Lab · Simulation</span>
         </a>
 
         {/* The visible label shortens on narrow screens, so the accessible

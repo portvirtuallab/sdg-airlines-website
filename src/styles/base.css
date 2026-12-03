@@ -137,8 +137,9 @@
     gap: var(--s-4);
   }
 
-  /* Typographic brand lock-up. Replaced by the approved logo when
-     its rights are confirmed — see docs/CONTENT.md.                 */
+  /* Brand lock-up: the approved SDG Airlines logo, supplied by Escola
+     Europea. The wordmark is part of the artwork, so the adjacent text is
+     only the programme line.                                          */
   .brand {
     display: inline-flex;
     align-items: center;
@@ -146,36 +147,34 @@
     text-decoration: none;
     color: var(--c-ink);
     flex: none;
+    padding-block: var(--s-1);
   }
   .brand:hover { color: var(--c-ink); }
-  .brand__mark {
+  .brand img {
+    block-size: 2.375rem;
+    inline-size: auto;
+  }
+  /* The logo artwork carries its own light background, so it needs a
+     matching plate rather than sitting on a different white. */
+  .brand__plate {
     display: grid;
     place-items: center;
-    inline-size: 2.125rem;
-    block-size: 2.125rem;
-    border-radius: var(--r-sm);
-    background: var(--c-ink);
-    color: var(--c-paper);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-  }
-  .brand__name {
-    font-size: var(--t-base);
-    font-weight: 680;
-    letter-spacing: -0.012em;
-    line-height: 1.1;
+    padding-inline: var(--s-2);
+    border-radius: var(--r-md);
+    background: #f7f9fc;
   }
   .brand__sub {
-    display: block;
+    display: none;
     font-family: var(--font-mono);
     font-size: 0.625rem;
     letter-spacing: var(--tr-code);
     text-transform: uppercase;
     color: var(--c-ink-faint);
-    font-weight: 500;
+    font-weight: 600;
+    line-height: 1.3;
+    max-inline-size: 7rem;
   }
+  @media (min-width: 48rem) { .brand__sub { display: block; } }
 
   /* Header layout.
      Small screens: brand · compact quote button · Menu, with the link list
@@ -274,15 +273,20 @@
                 border-color var(--dur-fast) var(--ease),
                 color var(--dur-fast) var(--ease);
   }
+  /* Navy plate, white label — 13.0:1. The brand cyan underlines it on
+     hover rather than filling it, because cyan cannot carry white text. */
   .btn--primary {
-    background: var(--c-signal);
-    border-color: var(--c-signal);
+    background: var(--c-brand-navy);
+    border-color: var(--c-brand-navy);
     color: #fff;
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--c-brand-cyan) 0%, transparent);
+    transition: background var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
   }
   .btn--primary:hover {
-    background: var(--c-signal-strong);
-    border-color: var(--c-signal-strong);
+    background: #1a2244;
+    border-color: #1a2244;
     color: #fff;
+    box-shadow: inset 0 -3px 0 var(--c-brand-cyan);
   }
   .btn--secondary {
     background: var(--c-surface);
@@ -526,6 +530,207 @@
   .card h3 a::after { content: ""; position: absolute; inset: 0; }
   .card h3 a:hover { color: var(--c-signal); }
   .card p { color: var(--c-ink-muted); font-size: var(--t-sm); margin: 0; max-width: none; }
+
+  /* ── Imagery ────────────────────────────────────────────────────────
+     Every image declares width and height, so its box is reserved before
+     it loads and nothing shifts. Astro emits the responsive sources.   */
+  .media {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--r-lg);
+    background: var(--c-surface-sunk);
+  }
+  .media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .media--wide   { aspect-ratio: 16 / 9; }
+  .media--photo  { aspect-ratio: 4 / 3; }
+  .media--hero   { aspect-ratio: 16 / 10; border-radius: var(--r-xl); }
+  /* A contained image is never cropped — used for spec diagrams. */
+  .media--contain { background: var(--c-surface); }
+  .media--contain img { object-fit: contain; }
+
+  figure { margin: 0; }
+  .figure__caption,
+  figcaption {
+    margin-block-start: var(--s-2);
+    font-size: var(--t-xs);
+    color: var(--c-ink-faint);
+    line-height: 1.5;
+  }
+
+  /* Hero figure: photograph with the brand cyan as a thin signature edge. */
+  .hero__media {
+    position: relative;
+    border-radius: var(--r-xl);
+    overflow: clip;
+    box-shadow: var(--e-2);
+  }
+  .hero__media::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 4px;
+    background: linear-gradient(90deg, var(--c-brand-cyan), var(--c-brand-navy));
+  }
+
+  /* ── Photo gallery ─────────────────────────────────────────────────── */
+  .gallery {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .gallery li { margin: 0; max-width: none; }
+
+  /* ── Fleet type card ───────────────────────────────────────────────── */
+  .typecard {
+    display: grid;
+    gap: var(--s-5);
+    padding: 0;
+    overflow: clip;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+  }
+  @media (min-width: 52rem) {
+    .typecard { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
+    .typecard--flip > .typecard__media { order: 2; }
+  }
+  .typecard__media { aspect-ratio: 4 / 3; background: var(--c-surface-sunk); }
+  .typecard__media img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+  .typecard__body { padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-3); }
+  @media (min-width: 52rem) { .typecard__body { padding-inline: var(--s-6); } }
+
+  /* ── Aircraft tile ─────────────────────────────────────────────────── */
+  .tailgrid {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tail {
+    display: flex;
+    flex-direction: column;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    overflow: clip;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .tail:hover { border-color: var(--c-line-strong); box-shadow: var(--e-2); }
+  .tail__media { aspect-ratio: 4 / 3; background: var(--c-surface-sunk); }
+  .tail__media img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+  .tail__body { padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-1); }
+  /* Keeps the grid even when a tail has no photograph, and says so rather
+     than substituting a stock image. */
+  .tail__media--none {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-1);
+    background:
+      repeating-linear-gradient(
+        135deg,
+        var(--c-surface-sunk) 0 10px,
+        color-mix(in srgb, var(--c-surface-sunk) 70%, var(--c-surface)) 10px 20px
+      );
+    color: var(--c-ink-faint);
+    font-size: var(--t-xs);
+    text-align: center;
+    padding: var(--s-3);
+  }
+  .tail__media--none .code { font-size: var(--t-base); color: var(--c-ink-muted); }
+
+  /* ── Specification sheet ───────────────────────────────────────────── */
+  .specsheet {
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    overflow: clip;
+  }
+  .specsheet table { font-size: var(--t-sm); }
+  .specsheet :is(th, td) {
+    padding: var(--s-3) var(--s-4);
+    border-block-end: 1px solid var(--c-line);
+    vertical-align: baseline;
+    text-align: left;
+  }
+  .specsheet tr:last-child :is(th, td) { border-block-end: 0; }
+  .specsheet th { inline-size: 42%; font-weight: 600; }
+  .specsheet td.num { white-space: nowrap; font-weight: 650; }
+  .specsheet__note { color: var(--c-warn); font-size: var(--t-xs); max-inline-size: 34ch; }
+
+  .sheetsource {
+    border-block-start: 1px solid var(--c-line);
+    padding: var(--s-4);
+    background: var(--c-surface-sunk);
+  }
+  .sheetsource summary {
+    cursor: pointer;
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--c-signal);
+    min-block-size: var(--tap);
+  }
+  .sheetsource summary:hover { color: var(--c-signal-strong); }
+  .sheetsource > *:not(summary) { margin-block-start: var(--s-3); }
+  .sheetsource .media { max-inline-size: 30rem; }
+
+  .tail__reg {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    color: var(--c-signal);
+    font-weight: 700;
+  }
+  .tail__name { font-size: var(--t-lg); font-weight: 650; line-height: 1.2; }
+  .tail__model { font-size: var(--t-sm); color: var(--c-ink-muted); }
+
+  /* ── Banner strip — a photograph used as a section divider ─────────── */
+  .bandshot {
+    position: relative;
+    overflow: clip;
+    border-radius: var(--r-xl);
+    aspect-ratio: 21 / 9;
+    background: var(--c-board);
+  }
+  @media (max-width: 40rem) { .bandshot { aspect-ratio: 3 / 2; } }
+  .bandshot img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+  .bandshot__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--c-board) 88%, transparent) 0%,
+      color-mix(in srgb, var(--c-board) 55%, transparent) 45%,
+      transparent 85%
+    );
+    color: var(--c-board-ink);
+  }
+  .bandshot__overlay p { margin: 0; max-width: 52ch; color: var(--c-board-ink); }
+  .bandshot__kicker {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-board-signal);
+    font-weight: 700;
+  }
 
   /* ── Service emblem chip ────────────────────────────────────────── */
   .emblem {

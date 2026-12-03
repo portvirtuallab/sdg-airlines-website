@@ -40,8 +40,20 @@ const cargoServices = defineCollection({
 
 const resources = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/resources" }),
-  schema: z.object({
+  // image() resolves paths relative to the entry file and hands the page an
+  // ImageMetadata, so Astro can emit responsive WebP with real dimensions.
+  schema: ({ image }) => z.object({
     ...provenance,
+    /** Photographs shown above the body copy. */
+    gallery: z
+      .array(
+        z.object({
+          src: image(),
+          alt: z.string(),
+          caption: z.string().optional(),
+        })
+      )
+      .default([]),
     /** Groups the resource index. */
     kind: z.enum(["reference", "download", "specification", "tool"]),
     /** Download descriptors, with format stated as the brief requires. */

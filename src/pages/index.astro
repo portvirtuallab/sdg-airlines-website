@@ -1,10 +1,21 @@
 ---
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import OpsBar from "../components/OpsBar.astro";
 import DepartureBoard from "../components/DepartureBoard.astro";
 import NetworkMap from "../components/NetworkMap.astro";
+import heroPhoto from "../assets/photos/atr-72-600f-olivia.webp";
+import a350 from "../assets/fleet/aircraft-sdhh-lili.png";
 import { SITE, TOOLS, href } from "../lib/site";
-import { AIRPORTS, SERVICES, LEGS, LANES, PROVENANCE, boardRows } from "../lib/network";
+import {
+  AIRPORTS,
+  SERVICES,
+  LEGS,
+  LANES,
+  ROTATIONS,
+  PROVENANCE,
+  boardRows,
+} from "../lib/network";
 
 /** One representative departure per service — the whole board is a click away. */
 const preview = SERVICES.map(
@@ -70,13 +81,21 @@ const directories = [
       </div>
 
       <div>
-        {/* Original schematic built from verified station coordinates.
-            Editorial photography is pending a rights check — AUDIT.md, Q7. */}
-        <NetworkMap />
+        {/* Hero image is the only eager one on the page: it is above the
+            fold, so lazy-loading it would delay the largest paint. */}
+        <figure class="hero__media">
+          <Image
+            src={heroPhoto}
+            alt="An SDG Airlines ATR 72-600F freighter in flight, named Olivia, in the airline's blue livery."
+            widths={[560, 840, 1120]}
+            sizes="(min-width: 62rem) 46vw, 92vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </figure>
         <p class="text-xs faint" style="margin-block-start: var(--s-3)">
-          Simulated network · {AIRPORTS.length} stations · {SERVICES.length} services ·
-          {" "}{LANES.length} published lanes. Every station is listed on the
-          {" "}<a href={href("/network/")}>network page</a>.
+          <span class="code">CA-SDGG</span> ATR 72-600F · one of {ROTATIONS.length} aircraft
+          in the simulated fleet. See the <a href={href("/fleet/")}>fleet</a>.
         </p>
       </div>
     </div>
@@ -100,6 +119,48 @@ const directories = [
           See all {LEGS.length} legs
         </a>
       </p>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <div class="hero__grid" style="align-items:center">
+        <div class="stack-4">
+          <p class="eyebrow" style="margin:0">The network</p>
+          <h2>{AIRPORTS.length} stations, {SERVICES.length} services</h2>
+          <p class="muted">
+            {LANES.length} lanes are published between these stations, each with its own
+            rate, and every station has its own schedule of arrival charges. The map is a
+            schematic built from the real airport coordinates — every station on it is also
+            a row on the network page.
+          </p>
+          <p>
+            <a class="btn btn--secondary" href={href("/network/")}>Browse the network</a>
+          </p>
+        </div>
+        <NetworkMap />
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide">
+      <figure class="bandshot">
+        <Image
+          src={a350}
+          alt="An SDG Airlines Airbus A350F widebody freighter on the ground, seen from the front quarter."
+          widths={[700, 1100, 1500]}
+          sizes="(min-width: 90rem) 1380px, 94vw"
+          loading="lazy"
+        />
+        <div class="bandshot__overlay">
+          <span class="bandshot__kicker">Simulated fleet</span>
+          <p>
+            Four aircraft types fly the rotations, from the ATR 72-600F on short
+            Mediterranean legs to the A350F on the Asia service.
+          </p>
+        </div>
+      </figure>
     </div>
   </section>
 

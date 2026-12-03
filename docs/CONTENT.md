@@ -89,64 +89,96 @@ count no longer matches, a leg referencing an unknown station, a broken leg sequ
 
 ---
 
-## Adding brand assets
+## Images
 
-The site ships with a **typographic lock-up** and no photography, because the legacy assets
-carry no per-asset provenance (AUDIT.md Q7). Once rights are confirmed:
+### Where they live, and why
 
-### The logo
+**All images go in `src/assets/`, never in `public/`.** Only `favicon.svg` sits in `public/`.
 
-1. Put the file in `public/` — `public/sdg-airlines-logo.svg`.
-2. In `src/layouts/Base.astro`, replace the contents of `.brand`:
+Anything under `src/assets/` goes through Astro's image pipeline, which converts to WebP,
+generates the responsive sizes, and writes real `width` and `height` into the markup so the box
+is reserved before the file loads. The two legacy spec sheets were 1.4 MB PNGs; they come out
+between 35 and 113 KB. An image dropped into `public/` gets none of that and is shipped at full
+weight.
+
+```
+src/assets/
+  brand/      logo
+  photos/     hero artwork
+  fleet/      aircraft photography and the original spec sheets
+  equipment/  ground handling photography
+```
+
+### Adding a photograph to a page
 
 ```astro
-<a class="brand" href={href("/")}>
-  <img src={href("/sdg-airlines-logo.svg")} alt="SDG Airlines" width="150" height="34" />
-  <span class="brand__sub">Port Virtual Lab · Simulation</span>
-</a>
+---
+import { Image } from "astro:assets";
+import apron from "../assets/equipment/container-loader.jpg";
+---
+<div class="media media--photo">
+  <Image
+    src={apron}
+    alt="A container loader raising a unit load device to an aircraft main deck door."
+    widths={[320, 640]}
+    sizes="(min-width: 48rem) 22rem, 92vw"
+    loading="lazy"
+  />
+</div>
 ```
 
-Keep `width` and `height` on the image — they reserve the space and stop the header shifting.
+Rules:
 
-Also replace `public/favicon.svg`.
+- `loading="lazy"` for anything below the fold. **Never** on the hero — it is the largest
+  paint, and the homepage hero also sets `fetchpriority="high"`.
+- `widths` and `sizes` together: choose the mobile size deliberately rather than letting a wide
+  landscape shot shrink to an unreadable strip.
+- Alt text describes what is happening operationally, not "a plane". It is teaching material.
+- Wrap in `.media` with an aspect class (`--photo`, `--wide`, `--hero`) so the box is fixed.
 
-### Editorial photography
+### Adding a gallery to a resource page
 
-The layout has room for it with no restructuring. On a content page, add at the top of the
-body:
+The `resources` collection takes a `gallery` in front matter. Paths are relative to the
+Markdown file, and Astro validates that each one exists at build time — a typo fails the build
+rather than shipping a broken image.
 
-```html
-<figure>
-  <img
-    src="/sdg-airlines-website/photos/apron-loading.jpg"
-    srcset="/sdg-airlines-website/photos/apron-loading-800.jpg 800w,
-            /sdg-airlines-website/photos/apron-loading-1600.jpg 1600w"
-    sizes="(min-width: 62rem) 48rem, 100vw"
-    width="1600" height="900"
-    alt="A unit load device being loaded through the main deck door of a freighter."
-    loading="lazy" decoding="async" />
-  <figcaption class="text-sm muted">Credit — licence.</figcaption>
-</figure>
+```yaml
+gallery:
+  - src: ../../assets/equipment/warehouse.jpg
+    alt: The SDG Airlines cargo warehouse, with loading docks and racked freight.
+    caption: 1,500 m² warehouse with direct airport access
 ```
 
-Rules, all of which the brief requires:
+### Where photography belongs
 
-- **Always** `width` and `height`, so the aspect ratio is reserved and nothing shifts.
-- **Always** `srcset` and `sizes` — choose the mobile crop deliberately rather than letting a
-  wide landscape shot shrink to an unreadable strip.
-- `loading="lazy"` for anything below the fold; **never** on a hero image.
-- Alt text describes what is happening operationally, not "a plane".
-- Record the licence per asset, and add it to AUDIT.md §6.
-
-Photography belongs on **editorial** pages. Keep it off the departure board, the station pages
-and the directories — the brief asks for photography to distinguish editorial content from
+On **editorial** pages: fleet, resources, about. Keep it off the departure board, the station
+pages and the directories. The brief asks for photography to distinguish editorial content from
 operational data, and mixing them loses that signal.
 
-### The hero
+### If a photograph does not exist
 
-The homepage hero figure is the schematic map. To use a photograph instead, swap `<NetworkMap />`
-in `src/pages/index.astro` for the figure above and move the map down to the schedules section —
-do not stack both, the hero should carry one idea.
+Say so. The fleet page has four photographed tails out of seven; the other three get a hatched
+panel stating the registration and "No photograph on file". **Do not substitute a stock image
+of a different aircraft** — on a training site that teaches the wrong airframe.
+
+### Replacing the logo
+
+`src/assets/brand/sdg-airlines-logo.png`, referenced once in `src/layouts/Base.astro`. The
+artwork carries its own light backdrop, which is why `.brand__plate` paints `#f7f9fc` behind
+it. A transparent SVG replacement can drop that plate.
+
+`public/favicon.svg` is drawn by hand in the brand colours and is separate.
+
+### Data that arrives as a picture
+
+The legacy fleet spec sheets were tables saved as images: not selectable, not searchable,
+invisible to a screen reader, unusable on a phone. They were transcribed into
+`src/data/fleet-specs.ts` and render as real tables.
+
+**Transcribe, do not decorate.** And when the source is wrong — the A321 wingspan of "122.08 m"
+is not possible — publish the source figure with the caveat beside it and raise a question.
+Silently correcting it would mean publishing a number this project invented. See AUDIT.md F17
+and Q8.
 
 ---
 

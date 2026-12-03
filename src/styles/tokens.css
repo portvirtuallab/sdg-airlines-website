@@ -3,60 +3,62 @@
    The single source for colour, type, space, radius, focus and elevation.
    Nothing below this file should hard-code a colour or a pixel size.
 
-   Direction: an air cargo operations desk. Warm off-white paper for
-   editorial surfaces, graphite ink, one signal accent, and a restrained
-   dark surface reserved for operational data — the departure board.
+   Palette is taken from the SDG Airlines logo, sampled from the artwork:
+     cyan   #03b8d9
+     navy   #242e59
+     paper  #f7f9fc
+
+   Cyan is only 2.25:1 on paper, so it can never carry small text on a light
+   surface. It is used for graphics, rules, the map and accents on dark
+   surfaces. Navy carries the ink and the primary action; a darkened cyan
+   carries links. Every figure below is a measured WCAG contrast ratio.
    ═══════════════════════════════════════════════════════════════════════ */
 
 @layer tokens {
   :root {
-    /* ── Palette ──────────────────────────────────────────────────────
-       Contrast measured against the surface each token is used on.
-       Figures are WCAG 2.x contrast ratios.                            */
+    /* ── Brand ──────────────────────────────────────────────────────── */
+    --c-brand-cyan:     #03b8d9;  /* graphics only on light surfaces     */
+    --c-brand-navy:     #242e59;
 
-    /* Paper */
-    --c-paper:          #faf8f5;  /* page background, warm off-white     */
-    --c-surface:        #ffffff;  /* cards, tables                       */
-    --c-surface-sunk:   #f2efea;  /* wells, table stripes                */
+    /* ── Paper ──────────────────────────────────────────────────────── */
+    --c-paper:          #f7f9fc;  /* page background, from the logo art  */
+    --c-surface:        #ffffff;
+    --c-surface-sunk:   #eef2f8;
 
-    /* Ink */
-    --c-ink:            #15181d;  /* 16.9:1 on paper                     */
-    --c-ink-muted:      #53585f;  /*  7.6:1 on paper                     */
-    /* Must clear 4.5:1 on the SUNK surface too, which the footer uses at
-       12px — #6d737b only reached 4.17:1 there. Measured: 5.22 paper,
-       5.54 white, 4.83 sunk.                                            */
-    --c-ink-faint:      #64696f;
+    /* ── Ink ────────────────────────────────────────────────────────── */
+    --c-ink:            #242e59;  /* 12.4:1 on paper — brand navy        */
+    --c-ink-muted:      #4a5570;  /*  7.1:1 on paper, 6.6:1 on sunk      */
+    --c-ink-faint:      #5a6580;  /*  5.5:1 on paper, 5.2:1 on sunk      */
 
-    /* Signal accent — the only saturated colour on light surfaces.
-       Chosen to sit beside the gold service emblems without competing. */
-    --c-signal:         #a8431a;  /*  6.1:1 on paper, 6.5:1 on white     */
-    --c-signal-strong:  #8a3715;  /*  8.2:1 on paper — hover/active      */
-    --c-signal-wash:    #fbeee8;  /* tinted background, never text       */
+    /* ── Signal — links and small accented text ─────────────────────── */
+    --c-signal:         #0b7489;  /*  5.1:1 on paper, 4.8:1 on sunk      */
+    --c-signal-strong:  #09697c;  /*  6.0:1 on paper — hover/active      */
+    --c-signal-wash:    #e4f4f8;  /* tinted background, never text       */
 
-    /* Operational dark surface — the departure board */
-    --c-board:          #14171c;
-    --c-board-raised:   #1d222a;
-    --c-board-line:     #2e343e;
-    --c-board-ink:      #e9ecf1;  /* 14.8:1 on board                     */
-    --c-board-muted:    #99a1ae;  /*  6.3:1 on board                     */
-    --c-board-signal:   #ff9d5c;  /*  8.1:1 on board — accessible accent */
+    /* ── Operational dark surface — the departure board ─────────────── */
+    --c-board:          #141a2e;  /* navy-black, not neutral black       */
+    --c-board-raised:   #1e2743;
+    --c-board-line:     #2e3a5c;
+    --c-board-ink:      #e9edf6;  /* 14.2:1 on board                     */
+    --c-board-muted:    #9fb0cc;  /*  7.9:1 on board                     */
+    --c-board-signal:   #4fd6ee;  /* 10.0:1 on board — brand cyan, lifted */
 
-    /* Rules and edges */
-    --c-line:           #e0dbd3;
-    --c-line-strong:    #c6bfb4;
+    /* ── Rules and edges ────────────────────────────────────────────── */
+    --c-line:           #dde4ef;
+    --c-line-strong:    #bcc7da;
 
-    /* State */
-    --c-ok:             #1d6b43;  /* 5.3:1 on paper */
-    --c-warn:           #8a5a00;  /* 5.2:1 on paper */
+    /* ── State ──────────────────────────────────────────────────────── */
+    --c-ok:             #1d6b43;  /* 5.2:1 on paper */
+    --c-warn:           #8a5a00;  /* 5.1:1 on paper */
 
     /* ── Type ────────────────────────────────────────────────────────
        Two roles: a grotesque for everything, a monospace for codes and
-       times. Both are system stacks — nothing is fetched over the
+       times. Both are platform stacks — nothing is fetched over the
        network, so there is no font flash and no third-party request.
+
        Deliberately NOT Inter or JetBrains Mono: SDG Lines, the sibling
        product, is built on both, and these two sites must not read as the
-       same template. The platform grotesque is also a different shape from
-       Inter — wider, more humanist on Windows — which is the point.        */
+       same template.                                                     */
     --font-sans:
       system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system,
       "Helvetica Neue", Arial, sans-serif;
@@ -93,7 +95,7 @@
     --s-9:  clamp(4.5rem, 3.4rem + 4.6vw, 7.5rem);
 
     /* ── Layout ─────────────────────────────────────────────────────── */
-    --measure:     68ch;    /* readable prose width */
+    --measure:     68ch;
     --w-content:   1180px;
     --w-wide:      1420px;
     --gutter:      clamp(1rem, 0.6rem + 1.8vw, 2.5rem);
@@ -103,12 +105,13 @@
     --r-sm: 3px;
     --r-md: 6px;
     --r-lg: 10px;
+    --r-xl: 16px;
     --r-pill: 999px;
 
     /* ── Elevation — restrained; rules carry most of the structure ──── */
-    --e-1: 0 1px 2px rgb(21 24 29 / 0.05);
-    --e-2: 0 2px 4px rgb(21 24 29 / 0.06), 0 8px 20px rgb(21 24 29 / 0.05);
-    --e-3: 0 4px 10px rgb(21 24 29 / 0.08), 0 20px 48px rgb(21 24 29 / 0.09);
+    --e-1: 0 1px 2px rgb(36 46 89 / 0.06);
+    --e-2: 0 2px 4px rgb(36 46 89 / 0.07), 0 8px 20px rgb(36 46 89 / 0.06);
+    --e-3: 0 4px 10px rgb(36 46 89 / 0.09), 0 20px 48px rgb(36 46 89 / 0.10);
 
     /* ── Focus — one ring everywhere, never removed ─────────────────── */
     --focus-w: 3px;
@@ -126,44 +129,14 @@
     --tap-comfort: 44px;
   }
 
-  /* Dark mode. The editorial surfaces adopt the board palette, so the
-     departure board and the page share one language instead of two.    */
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --c-paper:        #101216;
-      --c-surface:      #171b21;
-      --c-surface-sunk: #1d222a;
-      --c-ink:          #eceff4;
-      --c-ink-muted:    #a7aeba;
-      --c-ink-faint:    #8b93a0;
-      --c-signal:       #ff9d5c;
-      --c-signal-strong:#ffb787;
-      --c-signal-wash:  #2a1c14;
-      --c-line:         #272d36;
-      --c-line-strong:  #39414d;
-      --c-ok:           #5bbd89;
-      --c-warn:         #d2a042;
-      --focus-c:        var(--c-board-signal);
-      --e-1: 0 1px 2px rgb(0 0 0 / 0.4);
-      --e-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 8px 20px rgb(0 0 0 / 0.35);
-      --e-3: 0 4px 10px rgb(0 0 0 / 0.45), 0 20px 48px rgb(0 0 0 / 0.4);
-    }
-  }
+  /* No automatic dark mode.
+     The brief asks for a light, high-contrast palette with dark surfaces
+     used only for operational data. Inverting the whole page on a dark-mode
+     device destroyed exactly that distinction — the departure board stopped
+     reading as "this is data" because everything around it was dark too.
+     A trainer projecting in a light-themed room and a student on a
+     dark-themed phone also saw materially different pages.
 
-  :root[data-theme="dark"] {
-    --c-paper:        #101216;
-    --c-surface:      #171b21;
-    --c-surface-sunk: #1d222a;
-    --c-ink:          #eceff4;
-    --c-ink-muted:    #a7aeba;
-    --c-ink-faint:    #8b93a0;
-    --c-signal:       #ff9d5c;
-    --c-signal-strong:#ffb787;
-    --c-signal-wash:  #2a1c14;
-    --c-line:         #272d36;
-    --c-line-strong:  #39414d;
-    --c-ok:           #5bbd89;
-    --c-warn:         #d2a042;
-    --focus-c:        var(--c-board-signal);
-  }
+     The dark surface is therefore a component decision (.board, .opsbar),
+     not a user-agent preference. */
 }

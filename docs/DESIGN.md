@@ -17,16 +17,18 @@ apron, white overlay card with the H1, a four-up card grid of services beneath, 
 palette, generous white space, photography carrying the mood on every page. Schedules as a
 plain striped table in the page flow.
 
-**Why it was not taken forward.** Three reasons, in order of weight:
+**Why it was not taken forward.** Two reasons:
 
-1. **The photography does not exist.** The legacy site's images carry a blanket "obtained from
-   Pixabay and Pexels" notice with no per-asset provenance, and rights must be verified before
-   republishing (AUDIT.md Q7). A direction whose entire character depends on photography we
-   cannot legally ship is a direction that ships broken.
-2. **It buries the work.** The audience is a learner arriving from an exercise link with a
-   class running. A photographic hero puts the one thing they came for — quote, schedule, MAWB —
-   below the fold.
-3. **It is the direction that most resembles the legacy site**, which is what we are replacing.
+1. **It buries the work.** The audience is a learner arriving from an exercise link with a
+   class running. A full-bleed photographic hero puts the one thing they came for — quote,
+   schedule, MAWB — below the fold.
+2. **It is the direction that most resembles the legacy site**, which is what we are replacing.
+
+> **Revised 3 December 2026.** A third reason originally stood above these: that the
+> photography did not exist, because the legacy imagery had no per-asset provenance (AUDIT.md
+> Q7). The product owner has since supplied the logo and aircraft artwork and instructed that
+> the legacy fleet and equipment photography be used, so that objection is gone. Direction B
+> still won on the two reasons above, but it now **carries photography** — see §4.
 
 ### Exploration B — "Operations desk" — **chosen**
 
@@ -62,16 +64,45 @@ typography and photography.
 | | SDG Lines | SDG Airlines |
 |---|---|---|
 | **Header** | Mega-menu: seven top-level items, each opening a panel of child links with one-line descriptions. Separate search icon, "Arrival charges" and "PVLONE" in the utility area, "Request a quote" button. | One compact row, five flat items, no panels. Directory pages carry the detail instead. One dominant "Get a simulated quote" button; PVL.ONE as a utility link. |
-| **Hero** | Centred, full-width **dark navy** band. Eyebrow, three-line H1, lede, two buttons, then a row of **stat counters** (Services 9 · Ports of call 41 · Vessels 25). | Asymmetric split on **warm off-white**, text left and a schematic map right. No counters — the brief rules out status counters, and a number with no live source behind it is decoration. |
-| **Palette** | Cool: deep navy `#10182e`, white page, **cyan** accent. | Warm: off-white paper `#faf8f5`, graphite `#15181d`, **burnt orange** signal `#a8431a`. Dark surfaces appear only under operational data, never as a hero band. |
+| **Hero** | Centred, full-width **dark navy** band. Eyebrow, three-line H1, lede, two buttons, then a row of **stat counters** (Services 9 · Ports of call 41 · Vessels 25). | Asymmetric split on **light paper**, text and both actions left, a photograph of the airline's own ATR 72-600F right. No counters — the brief rules out status counters, and a number with no live source behind it is decoration. |
+| **Palette** | Cool: deep navy `#10182e`, white page, **cyan** accent. | **The same family** — navy `#242e59`, cyan `#03b8d9`, paper `#f7f9fc` — because those are the SDG Airlines logo's own colours. See the note below. |
 | **Typography** | **Inter Variable**, **Space Grotesk Variable**, **JetBrains Mono Variable** — three loaded families. | Platform stacks only, **no webfonts**: `system-ui` and `ui-monospace`. Deliberately avoids Inter and JetBrains Mono so the two sites do not read as one template. Also means zero font requests. |
 | **Directory layout** | Card grids and mega-menu panels. | Wide indexed rows — code, name, meta, tail — built for comparing one station or service against another. Cards reserved for entry points. |
 | **Dense data** | Not the organising idea. | The organising idea: a departure board with tabular numerals, monospace codes and a labelled horizontal scroll region. |
-| **Photography** | Minimal — three images on the homepage, largely illustrative. | None, pending the rights check, and the layout does not pretend otherwise. |
+| **Photography** | Minimal — three images on the homepage, largely illustrative. | **The airline's own fleet and ground equipment.** A freighter in SDG livery in the hero, aircraft photography on every tail tile, and eight ground-handling photographs on the equipment page. Operational pages stay photograph-free. |
 | **Shared** | Port Virtual Lab attribution, the simulation notice, "arrival charges" as a first-class destination. | Same — this is the family resemblance, and it is intentional. |
 
 The one thing deliberately **not** differentiated is the simulation disclaimer and the PVL
 attribution. Those should look like a family.
+
+### The palette is no longer differentiated, and that was a deliberate trade
+
+**This changed on 3 December 2026 and the brief's requirement is no longer fully met.** It is
+recorded here rather than glossed over.
+
+The original palette was warm — off-white paper, graphite, a burnt-orange signal — chosen
+partly so the two Port Virtual Lab sites would not read as one template. The product owner then
+supplied the SDG Airlines logo and asked for the brand colours to be used. Those colours,
+sampled from the artwork, are **cyan `#03b8d9` and navy `#242e59`** — the same cool
+navy-and-cyan family SDG Lines is built on.
+
+So the brief's "recognisably independent palette" lost to brand fidelity, on the owner's
+instruction. That is the right call — a simulated airline whose website ignores its own livery
+is worse than one that resembles its sibling — but the consequence is real: **the two sites now
+share a colour family.**
+
+Independence now rests on everything else, and those differences are unchanged and substantial:
+
+- **Light paper versus a dark hero band.** SDG Lines opens on a full-width dark navy field.
+  This site is light throughout, with dark reserved for operational data.
+- **A photograph of the actual aircraft** versus abstract illustration.
+- **A flat five-item header** versus a seven-item mega-menu with description panels.
+- **Directory rows and a departure board** versus card grids and stat counters.
+- **Platform fonts** versus three loaded families.
+
+If stronger separation is wanted later, the lever is the accent: the signal colour used for
+links and the board could move off-cyan without touching the logo. That is a one-token change
+in `tokens.css`.
 
 ---
 

@@ -5,8 +5,33 @@ order: 30
 kind: reference
 source: https://sites.google.com/playpcs.com/sdg-airlines/resources/equipments
 status: verified
-reviewed: 2026-12-02
-note: Migrated as published. Equipment is supplied by Play Ground Handling, a simulated partner.
+reviewed: 2026-12-03
+note: Migrated as published. Equipment is supplied by Play Ground Handling, a simulated partner. Photography added 2026-12-03 from the same legacy page.
+gallery:
+  - src: ../../assets/equipment/warehouse.jpg
+    alt: The SDG Airlines cargo warehouse, with loading docks and racked freight.
+    caption: 1,500 m² warehouse with direct airport access
+  - src: ../../assets/equipment/scanner.png
+    alt: A HI-SCAN air cargo X-ray screening machine with its conveyor.
+    caption: HI-SCAN 145180-2is pro — what the XR charge pays for
+  - src: ../../assets/equipment/cool-room.png
+    alt: A temperature-controlled cool room holding palletised cargo.
+    caption: Cool room for pharma and perishable cargo
+  - src: ../../assets/equipment/strong-room.png
+    alt: A Chubbsafes Centurion vault door.
+    caption: Strong room for valuable cargo
+  - src: ../../assets/equipment/container-loader.jpg
+    alt: A container loader raising a unit load device to an aircraft main deck door.
+    caption: Container loader at the main deck door
+  - src: ../../assets/equipment/belt-loader.png
+    alt: A belt loader positioned at the hold door of a narrowbody aircraft.
+    caption: Belt loader for bulk-loaded holds
+  - src: ../../assets/equipment/dollies.jpg
+    alt: A train of ULD dollies on an airport apron.
+    caption: ULD and pallet dollies
+  - src: ../../assets/equipment/lavatory-truck.jpg
+    alt: A lavatory service truck beside an aircraft.
+    caption: Lavatory service vehicle
 ---
 
 Handling at SDG Airlines stations is carried out by **Play Ground Handling**, the simulation's

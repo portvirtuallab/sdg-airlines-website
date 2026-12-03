@@ -31,6 +31,7 @@ downloads were recorded. Every row below was opened and checked individually.
 | F14 | `/product-offer`, `/networkfleet` and `/resources` are **link-list stubs** with no content of their own. | Low | Rebuilt as real directory pages. |
 | F15 | **Four aircraft are assigned to two services each** (`WEST AFRICA\|WESTMED`, and two aircraft on `ASIA`). The source publishes each service's leg offsets independently and does not state which service an aircraft flies on which day of its cycle, so two services sharing an aircraft compute the same clock time for their first departure. | Medium — a learner could read it as two simultaneous departures | Both are shown, and the schedules page carries a notice saying exactly what the source does and does not state. The "Cycle day" column is labelled as counting within a single service's own sequence. No frequency is inferred from it — see F16. |
 | F16 | An earlier draft of this site divided rotation length by aircraft count to print an effective frequency ("Daily · 2 aircraft"). Given F15 that figure is not supported by the data. | Medium — invented operational data | Removed. The site now prints only what is published: rotation length and aircraft count. |
+| F17 | **The fleet specification sheets are tables rendered as images, and several figures are wrong.** The A321P2F wingspan is given as **122.08 m** (an A321 spans roughly 36 m); its "gross volume" is given as **27 tonnes**, a weight; the landing-distance row is duplicated, once with the ATR's 915 m and once with 3,806 ft; and the "environmental performance" figure, CO₂/100 kg — 54 g 0.12, is **identical for every type**, so it cannot be type-specific. | High — a training site teaching false figures, in a format no screen reader can read | Transcribed into real HTML tables on `/fleet/`. **Nothing was silently corrected** — a corrected figure would be one this project invented. Each unreliable row is published with the caveat shown beside it, and the original image is kept behind a disclosure so the transcription can be checked. Needs the product owner — see Q8. |
 
 ---
 
@@ -143,6 +144,7 @@ warehouse · name · email address · Port Virtual Lab PIN.
 | Q3 | `/product-offer/customer-support` gives no contact address or form. What should the contact route be? | **coursemanager@playpcs.com.** `/about/contact/` now carries it and is no longer marked incomplete. | 2026-12-03, product owner |
 | Q5 | Confirm the GitHub owner and repository name, and therefore the base path. | **`portvirtuallab/sdg-airlines-website`**, so `https://portvirtuallab.github.io/sdg-airlines-website/`. This matches the defaults already in `astro.config.mjs`. | 2026-12-03, product owner |
 | Q6 | Legacy fleet tails (`EI-`) or quoter tails (`CA-`)? | **`CA-`.** The site already used them; the fleet page now states this is confirmed rather than contested. | 2026-12-03, product owner |
+| Q7 | Logo and photography rights. | **Resolved by supply.** The product owner provided the SDG Airlines logo and the ATR 72-600F artwork directly, and instructed that the brand colours and the legacy fleet photography be used. Brand assets are now in `src/assets/`. | 2026-12-03, product owner |
 
 ### Still open
 
@@ -150,18 +152,40 @@ warehouse · name · email address · Port Virtual Lab PIN.
 |---|---|---|---|
 | Q2 | Does any live case still submit the legacy Google Form `1FAIpQLSe0l6...`? If not, it can be retired. | Course owners | Retiring `/quotations/request-a-quotation` |
 | Q4 | Are the five Google Drive downloads shared as "anyone with the link"? Not testable without a student account. | Product owner | Acceptance scenario 5 |
-| Q7 | Logo and photography rights: the legacy notice says images come from Pixabay and Pexels, but no per-asset provenance is recorded. | Escola Europea | Republishing brand assets, section 6 |
+| Q8 | **The fleet spec sheets carry wrong figures (F17).** What is the A321P2F's real wingspan, what unit is 122.08, what belongs in "gross volume", and is the environmental figure meant to be per type or fleet-wide? The site publishes the source figures with caveats until this is answered. | Product owner | Correcting `/fleet/` specifications |
 
 ---
 
-## 6. Assets deliberately not republished
+## 6. Brand assets
 
-The SDG Airlines logo, the "We Fly" wordmark and all legacy photography were **not** copied into
-this repository. The legacy site carries only a blanket notice ("All images and foto - obtained
-from Pixibay and Pexels - are in the public domain and are copyright free") with no per-asset
-provenance, and rights must be verified before republishing.
+**Updated 3 December 2026.** The product owner supplied the SDG Airlines logo and the ATR
+72-600F artwork directly, and instructed that the brand colours and the legacy fleet and
+equipment photography be used. Q7 is closed on that basis.
 
-The site therefore ships with a **typographic brand lock-up** drawn from the registered name, and
-an SVG network map built from the verified station coordinates. Both are original to this
-repository. Dropping in the approved logo and editorial photography is a small, documented change —
-see `docs/CONTENT.md`, "Adding brand assets".
+What is now in the repository, under `src/assets/`:
+
+| Asset | Count | Source |
+|---|---|---|
+| Logo | 1 | Supplied by the product owner |
+| Hero aircraft artwork | 1 | Supplied by the product owner |
+| Aircraft photography and spec sheets | 10 | Legacy fleet page |
+| Ground handling photography | 8 | Legacy equipment page |
+
+All are processed through Astro's image pipeline, which emits responsive WebP with explicit
+dimensions. The two spec-sheet images were 1.4 MB PNGs; they come out at 35–113 KB.
+
+### Palette
+
+Sampled from the supplied logo artwork rather than guessed:
+
+| Token | Value | Use |
+|---|---|---|
+| Brand cyan | `#03b8d9` | Graphics, rules, the map, accents on dark surfaces. **Only 2.25:1 on paper, so never small text on a light surface.** |
+| Brand navy | `#242e59` | Ink (12.4:1) and the primary action plate (13.0:1 with white) |
+| Paper | `#f7f9fc` | Page background, taken from the logo's own backdrop |
+| Signal | `#0b7489` | Links and small accented text — cyan darkened until it reaches 5.1:1 |
+
+The **automatic dark mode was removed**. The brief asked for a light palette with dark surfaces
+reserved for operational data; inverting the whole page destroyed that distinction, and a
+trainer projecting in a light room saw a different page from a student on a dark-themed phone.
+The dark surface is now a component decision, not a user-agent preference.

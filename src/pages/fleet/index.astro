@@ -1,35 +1,93 @@
 ---
+import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import { href } from "../../lib/site";
-import { ROTATIONS, SERVICES, fleetTypes, serviceById, PROVENANCE } from "../../lib/network";
+import { ROTATIONS, SERVICES, fleetTypes, PROVENANCE } from "../../lib/network";
+import { specSheet } from "../../data/fleet-specs";
+
+import typeAtr from "../../assets/fleet/type-atr-72-600f.png";
+import typeA321 from "../../assets/fleet/type-a321p2f.png";
+import typeA350 from "../../assets/fleet/type-a350f.jpg";
+import typeHyzon from "../../assets/fleet/type-hyzon-class-8.jpg";
+import typeNatilus from "../../assets/fleet/type-natilus-60t.jpg";
+import shotOlivia from "../../assets/fleet/aircraft-sdkk-olivia.jpg";
+import shotNannerl from "../../assets/fleet/aircraft-sdgg-nannerl.jpg";
+import shotFrancesca from "../../assets/fleet/aircraft-sdaa-francesca.jpg";
+import shotLili from "../../assets/fleet/aircraft-sdhh-lili.png";
+import shotNatilus from "../../assets/fleet/aircraft-natilus-sandbox.jpg";
 
 const types = fleetTypes();
 
-/** Editorial description per type, migrated from the legacy fleet page. */
-const typeNotes: Record<string, { summary: string; detail: string }> = {
+/** Editorial description and artwork per type, migrated from the legacy page. */
+const typeInfo: Record<
+  string,
+  {
+    summary: string;
+    detail: string;
+    image: ImageMetadata;
+    alt: string;
+    /** The original spec sheet, kept so the transcription can be checked. */
+    sheet?: ImageMetadata;
+    sheetAlt?: string;
+  }
+> = {
   "ATR 72-600F": {
     summary: "Regional freighter",
     detail:
-      "Developed by extending the fuselage of the ATR 42 to meet operator demand for higher-capacity regional aircraft. Used on the short Mediterranean and West African legs.",
+      "Developed by extending the fuselage of the ATR 42 to meet operator demand for higher-capacity regional aircraft. It flies the short Mediterranean and West African legs, where a widebody would never fill.",
+    image: shotNannerl,
+    alt: "An SDG Airlines ATR 72-600F freighter in the airline's blue livery.",
+    sheet: typeAtr,
+    sheetAlt:
+      "The original ATR 72-600F specification sheet as published on the legacy website, a table rendered as an image.",
   },
   "AIRBUS A321P2F": {
     summary: "Narrowbody passenger-to-freighter conversion",
     detail:
-      "Payload capability up to 27 t. Up to 14 full container positions on the main deck, plus the A320-family container — up to 10 positions — and pallet loading on the lower deck.",
+      "Payload capability up to 27 tonnes. Up to 14 full container positions on the main deck, plus the A320-family container — up to 10 positions — and pallet loading on the lower deck.",
+    image: shotOlivia,
+    alt: "An SDG Airlines Airbus A321P2F converted freighter in the airline's blue livery.",
+    sheet: typeA321,
+    sheetAlt:
+      "The original Airbus A321P2F specification sheet as published on the legacy website, a table rendered as an image.",
   },
   "AIRBUS A350F": {
     summary: "Widebody freighter",
     detail:
-      "Built on the A350 airframe: over 70% advanced materials — composites, titanium and modern aluminium alloys — making it lighter than competitors, more resistant to corrosion and cheaper to maintain. Flown on the long Asia legs.",
+      "Built on the A350 airframe: over 70% advanced materials — composites, titanium and modern aluminium alloys — making it lighter than competitors, more resistant to corrosion and cheaper to maintain. It flies the long Asia legs.",
+    image: typeA350,
+    alt: "An Airbus A350F widebody freighter with the main deck cargo door open.",
   },
   "HYZON CLASS 8": {
     summary: "Hydrogen road feeder",
     detail:
-      "A zero-emission hydrogen Class 8 truck, not an aircraft. It operates the short feeder legs in the simulation, which is why it appears in the rotation alongside the freighters.",
+      "A zero-emission hydrogen Class 8 truck, not an aircraft. It operates the short feeder legs in the simulation, which is why it appears in the rotation alongside the freighters — a reminder that air cargo moves by road at both ends.",
+    image: typeHyzon,
+    alt: "A Hyzon Class 8 hydrogen-powered freight truck.",
   },
 };
 
-const tailPrefixes = [...new Set(ROTATIONS.map((r) => r.tail.split("-")[0]))];
+/** Per-aircraft photography, matched on the registration suffix. */
+const tailPhoto: Record<string, { image: ImageMetadata; alt: string }> = {
+  "CA-SDKK": {
+    image: shotOlivia,
+    alt: "SDG Airlines Airbus A321P2F named Olivia, in the airline's blue livery.",
+  },
+  "CA-SDGG": {
+    image: shotNannerl,
+    alt: "SDG Airlines ATR 72-600F named Nannerl, in the airline's blue livery.",
+  },
+  "CA-SDAA": {
+    image: shotFrancesca,
+    alt: "SDG Airlines Hyzon Class 8 hydrogen truck named Francesca.",
+  },
+  "CA-SDHH": {
+    image: shotLili,
+    alt: "SDG Airlines Airbus A350F named Lili, in the airline's blue livery.",
+  },
+};
+
+const named = ROTATIONS.slice().sort((a, b) => a.aircraft.localeCompare(b.aircraft));
 ---
 
 <Base
@@ -38,112 +96,259 @@ const tailPrefixes = [...new Set(ROTATIONS.map((r) => r.tail.split("-")[0]))];
   path="/fleet/"
   crumbs={[{ label: "Home", href: "/" }, { label: "Network", href: "/network/" }]}
 >
-  <section class="section">
+  <section class="section--tight">
     <div class="shell shell--wide stack-5">
       <div>
         <p class="eyebrow">Operations</p>
         <h1>Fleet</h1>
-        <p class="muted" style="max-width: 62ch; margin-block-start: var(--s-4)">
-          {ROTATIONS.length} aircraft and vehicles across {types.length} types. Each one is
-          assigned to a fixed rotation, which is what makes the schedule repeat. The aircraft
-          are named after women in music and aviation.
+        <p class="hero__lede">
+          {ROTATIONS.length} aircraft and vehicles across {types.length} types. Each is
+          assigned to a fixed rotation, which is what makes the schedule repeat. They are
+          named after women in music, conducting and spaceflight.
         </p>
       </div>
 
       <div class="sim-notice">
         <span class="sim-notice__tag">Simulation</span>
         <p>
-          This fleet exists only in the simulation. Registrations are exercise fixtures and
-          are not real aircraft registrations.
+          This fleet exists only in the simulation. The registrations are exercise fixtures,
+          not real aircraft registrations.
         </p>
       </div>
-
-      <h2>Registrations</h2>
-      <ul class="dirlist">
-        {
-          ROTATIONS.slice()
-            .sort((a, b) => a.aircraft.localeCompare(b.aircraft))
-            .map((r) => (
-              <li class="dirrow">
-                <span class="dirrow__code">{r.tail}</span>
-                <span class="dirrow__name">{r.aircraft}</span>
-                <p class="dirrow__meta">
-                  {r.model} ·{" "}
-                  {r.services.map((s, i) => {
-                    const svc = SERVICES.find((x) => x.service === s);
-                    return (
-                      <>
-                        {i > 0 && ", "}
-                        {svc ? <a href={href(`/routes-schedules/${svc.id}/`)}>{svc.service}</a> : s}
-                      </>
-                    );
-                  })}
-                </p>
-                <span class="dirrow__tail">
-                  {r.cycleDays != null ? `${r.cycleDays}-day cycle` : "cycle unavailable"}
-                </span>
-              </li>
-            ))
-        }
-      </ul>
     </div>
   </section>
 
+  <!-- ── Named aircraft ───────────────────────────────────────────── -->
   <section class="section--tight">
     <div class="shell shell--wide stack-5">
-      <h2>Types</h2>
+      <div>
+        <h2>The aircraft</h2>
+        <p class="muted" style="margin-block-start: var(--s-3)">
+          Every tail in the rotation, with the services it flies.
+        </p>
+      </div>
+
+      <ul class="tailgrid">
+        {
+          named.map((r) => {
+            const photo = tailPhoto[r.tail];
+            return (
+              <li class="tail">
+                {/* Every tile keeps the same media box whether or not a
+                    photograph exists, so the grid stays even. The fallback
+                    states the registration rather than faking an image. */}
+                {photo ? (
+                  <div class="tail__media">
+                    <Image
+                      src={photo.image}
+                      alt={photo.alt}
+                      widths={[320, 640]}
+                      sizes="(min-width: 64rem) 22vw, (min-width: 40rem) 45vw, 92vw"
+                      loading="lazy"
+                    />
+                  </div>
+                ) : (
+                  <div class="tail__media tail__media--none" aria-hidden="true">
+                    <span class="code">{r.tail}</span>
+                    <span>No photograph on file</span>
+                  </div>
+                )}
+                <div class="tail__body">
+                  <span class="tail__reg">{r.tail}</span>
+                  <span class="tail__name">{r.aircraft}</span>
+                  <span class="tail__model">{r.model}</span>
+                  <span class="text-xs faint">
+                    {r.services.map((s, i) => {
+                      const svc = SERVICES.find((x) => x.service === s);
+                      return (
+                        <>
+                          {i > 0 && " · "}
+                          {svc ? (
+                            <a href={href(`/routes-schedules/${svc.id}/`)}>{svc.service}</a>
+                          ) : (
+                            s
+                          )}
+                        </>
+                      );
+                    })}
+                    {r.cycleDays != null && <> · {r.cycleDays}-day cycle</>}
+                  </span>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <p class="text-xs faint">
+        Photography is available for four of the {ROTATIONS.length} tails. The rest are listed
+        without it rather than with a stand-in image.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── Types ────────────────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <h2>Types</h2>
+        <p class="muted" style="margin-block-start: var(--s-3)">
+          What each type is for, and how many are in the fleet.
+        </p>
+      </div>
+
       {
-        types.map((t) => {
-          const note = typeNotes[t.model];
+        types.map((t, i) => {
+          const info = typeInfo[t.model];
+          const sheet = specSheet(t.model);
           return (
-            <article class="card" style="gap: var(--s-3)">
-              <p class="eyebrow" style="margin:0">{note?.summary ?? "Type"}</p>
-              <h3 style="font-size: var(--t-xl)">{t.model}</h3>
-              {note && <p style="max-width:62ch">{note.detail}</p>}
-              <p class="text-sm muted" style="margin:0">
-                {t.tails.length} in the fleet:{" "}
-                {t.tails.map((x) => `${x.aircraft} (${x.tail})`).join(", ")}
-              </p>
+            <article class="stack-5">
+              <div class={`typecard${i % 2 === 1 ? " typecard--flip" : ""}`}>
+                {info && (
+                  <div class="typecard__media">
+                    <Image
+                      src={info.image}
+                      alt={info.alt}
+                      widths={[460, 920]}
+                      sizes="(min-width: 52rem) 45vw, 94vw"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                <div class="typecard__body">
+                  <p class="eyebrow" style="margin:0">{info?.summary ?? "Type"}</p>
+                  <h3 style="font-size: var(--t-xl)">{t.model}</h3>
+                  {info && <p style="max-width:52ch">{info.detail}</p>}
+                  <p class="text-sm muted" style="margin:0">
+                    <strong>{t.tails.length}</strong> in the fleet:{" "}
+                    {t.tails.map((x) => `${x.aircraft} (${x.tail})`).join(", ")}
+                  </p>
+                </div>
+              </div>
+
+              {sheet && (
+                <div class="specsheet">
+                  <div class="scroller">
+                    <table>
+                      <caption class="visually-hidden">
+                        {t.model} specifications
+                      </caption>
+                      <tbody>
+                        {sheet.specs.map((s) => (
+                          <tr>
+                            <th scope="row">{s.label}</th>
+                            <td class="num">{s.value ?? "—"}</td>
+                            <td class="specsheet__note">
+                              {s.note && (
+                                <>
+                                  <span class="visually-hidden">Caveat: </span>
+                                  {s.note}
+                                </>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                        {sheet.uld && (
+                          <tr>
+                            <th scope="row">ULD capability</th>
+                            <td colspan="2">{sheet.uld.join(" · ")}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  {info?.sheet && (
+                    <details class="sheetsource">
+                      <summary>Original specification sheet</summary>
+                      <p class="text-sm muted">
+                        The legacy website published these figures as an image. It is kept
+                        here so the transcription above can be checked.
+                      </p>
+                      <div class="media media--contain" style="aspect-ratio:auto">
+                        <Image
+                          src={info.sheet}
+                          alt={info.sheetAlt ?? ""}
+                          widths={[480, 960]}
+                          sizes="(min-width: 52rem) 480px, 92vw"
+                          loading="lazy"
+                        />
+                      </div>
+                    </details>
+                  )}
+                </div>
+              )}
             </article>
           );
         })
       }
+    </div>
+  </section>
 
-      <div class="prose">
-        <h2>Loading</h2>
-        <p>
-          The aircraft are equipped with a semi-automatic Cargo Loading System — an electrically
-          powered system that allows ULDs to be carried in the aircraft, reducing manpower and
-          loading and unloading time.
-        </p>
-        <p>
-          Which ULDs each type accepts is set out on the
-          {" "}<a href={href("/resources/ulds/")}>ULD specifications</a> page.
-        </p>
+  <!-- ── Sandbox ──────────────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>In the sandbox, not in service</h2>
+      <article class="typecard">
+        <div class="typecard__media">
+          <Image
+            src={shotNatilus}
+            alt="The Natilus 60T, a blended-wing-body autonomous freighter concept, on an airport apron."
+            widths={[460, 920]}
+            sizes="(min-width: 52rem) 45vw, 94vw"
+            loading="lazy"
+          />
+        </div>
+        <div class="typecard__body">
+          <p class="eyebrow" style="margin:0">Not used for commercial operations</p>
+          <h3 style="font-size: var(--t-xl)">Natilus 60T</h3>
+          <p style="max-width:52ch">
+            A blended-wing-body autonomous freighter, tested as part of a "New limits for air
+            freight" project. Its patent-pending diamond cargo bay allows around 60% more
+            volume than a conventional fuselage, and it uses existing ground infrastructure
+            and standard air cargo containers.
+          </p>
+          <p style="max-width:52ch">
+            It appears in <strong>no rotation</strong>, so it carries no schedule and cannot
+            be rated. If a case asks you to route cargo on it, the case is wrong.
+          </p>
+          <p>
+            <a class="btn btn--secondary btn--sm" href={href("/about/innovation/")}>
+              Read about the sandbox
+            </a>
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
 
-        <h2>Not in commercial service</h2>
-        <p>
-          The legacy fleet page also lists a <strong>Natilus 60T</strong> — a blended-wing,
-          autonomous freighter design — as part of a "New limits for air freight" project in the
-          SDG Airlines sandbox. It is <strong>not used for commercial operations</strong> and it
-          does not appear in any rotation, so it carries no schedule and cannot be rated. It is
-          described on the <a href={href("/about/innovation/")}>innovation</a> page.
-        </p>
+  <!-- ── Loading and notes ────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--prose prose">
+      <h2>Loading</h2>
+      <p>
+        The aircraft are equipped with a semi-automatic Cargo Loading System — an electrically
+        powered system that allows ULDs to be carried in the aircraft, reducing manpower and
+        loading and unloading time.
+      </p>
+      <p>
+        Which ULDs each type accepts is set out on the
+        {" "}<a href={href("/resources/ulds/")}>ULD specifications</a> page, and the equipment
+        that moves them is on
+        {" "}<a href={href("/resources/ground-equipment/")}>ground handling equipment</a>.
+      </p>
 
-        <h2>A note on registrations</h2>
-        <p>
-          The registrations above come from the operational dataset and all use the
-          {" "}<span class="code">{tailPrefixes.join(", ")}</span> prefix. The legacy website
-          showed the same four aircraft with an <span class="code">EI-</span> prefix. The two
-          sources disagreed; the product owner confirmed on 3 December 2026 that
-          <span class="code">{tailPrefixes.join(", ")}</span> is correct, and the legacy
-          registrations should be treated as superseded.
-        </p>
-      </div>
+      <h2>A note on registrations</h2>
+      <p>
+        The registrations here use the <span class="code">CA-</span> prefix from the
+        operational dataset. The legacy website showed the same aircraft with an
+        {" "}<span class="code">EI-</span> prefix. The product owner confirmed on 3 December
+        2026 that <span class="code">CA-</span> is correct, so the legacy registrations are
+        superseded — the photographs are the same aircraft.
+      </p>
 
-      <p class="text-sm faint">
+      <p class="text-xs faint">
         Fleet and rotation data from the cargo rating desk, generated
-        {" "}{PROVENANCE.generatedAt.slice(0, 10)}.
+        {" "}{PROVENANCE.generatedAt.slice(0, 10)}. Aircraft photography and the type diagrams
+        are SDG Airlines artwork supplied by Escola Europea – Intermodal Transport.
       </p>
     </div>
   </section>
