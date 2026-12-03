@@ -94,6 +94,24 @@ export const FLEET_SPECS: FleetSpecSheet[] = [
       },
     ],
   },
+  {
+    model: "AIRBUS A350F",
+    source: LEGACY_FLEET_PAGE,
+    specs: [
+      { label: "Maximum fuel load", value: "156,000 L" },
+      { label: "Gross volume", value: "440 m³" },
+      { label: "Overall length", value: "70.8 m" },
+      { label: "Wingspan", value: "64.8 m" },
+      { label: "Take-off distance (MTOW, ISA, SL)", value: "2,600 m" },
+      {
+        label: "Landing distance (MLW, SL)",
+        value: "2,000 m",
+        note:
+          'The source labels this row "Landing distance (MLW, SL) 915m" while giving 2,000 m — the 915 m is left over from the ATR sheet.',
+      },
+      { label: "Range", value: "9,260 km" },
+    ],
+  },
 ];
 
 export function specSheet(model: string): FleetSpecSheet | undefined {

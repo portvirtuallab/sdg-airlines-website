@@ -27,10 +27,28 @@ export const SITE = {
  * These are external services; the website links to them and owns none of them.
  */
 export const TOOLS = {
+  /**
+   * The "Get a simulated quote" button opens the rating desk's front page, not
+   * quote.html directly — the product owner's decision on 3 December 2026.
+   *
+   * Trade-off worth knowing: the desk is one further click from the rate
+   * quotation form, so acceptance scenario 1 ("the quotation in one action")
+   * is no longer literally met. In exchange a learner lands somewhere that
+   * shows both rating tools and the reference material, which is the better
+   * first stop when they are not yet sure which one they need.
+   */
   quote: {
     label: "Get a simulated quote",
-    url: "https://portvirtuallab.github.io/sdg-airlines-quoter/quote.html",
+    url: "https://portvirtuallab.github.io/sdg-airlines-quoter/index.html",
     code: "WT · ETS · XR · AW",
+    description:
+      "The cargo rating desk: rate quotation, arrival charges and the reference material, in one place.",
+  },
+  /** Direct link to the rate quotation form, used where that is the point. */
+  quoteDirect: {
+    label: "Open the rate quotation",
+    url: "https://portvirtuallab.github.io/sdg-airlines-quoter/quote.html",
+    code: "WT",
     description:
       "Rate quotation from origin to destination: chargeable weight, the rate band, surcharges and the charges waiting at the destination station.",
   },

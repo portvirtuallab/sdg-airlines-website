@@ -1,0 +1,212 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href, TOOLS } from "../../lib/site";
+import { GLOSSARY, CATEGORIES, entriesByCategory } from "../../data/glossary";
+
+const total = GLOSSARY.length;
+---
+
+<Base
+  title="Air cargo glossary"
+  description={`${total} air cargo terms used across this site — schedules, documents, cargo types, unit load devices, ground handling, invoice charges and the codes — each with its source.`}
+  path="/resources/glossary/"
+  crumbs={[{ label: "Home", href: "/" }, { label: "Resources", href: "/resources/" }]}
+>
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Reference</p>
+        <h1>Air cargo glossary</h1>
+        <p class="hero__lede">
+          {total} terms this site puts on screen, grouped by where you meet them. Every entry
+          says where it comes from — a published standard, this simulation, or the rating desk.
+        </p>
+      </div>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">Also</span>
+        <p>
+          <strong>Rating and pricing terms live with the tool that uses them.</strong>
+          Chargeable weight, volumetric factor, rate band, weight break, rate class and the
+          Incoterms in detail are in the
+          {" "}<a href={TOOLS.glossary.url}>cargo rating desk glossary</a>, maintained
+          alongside the calculator. They are not repeated here, because two copies drift apart.
+        </p>
+      </div>
+
+      <!-- ── Filters ─────────────────────────────────────────────── -->
+      <form class="filters" id="g-filters" role="search" aria-label="Filter the glossary">
+        <div class="field" style="flex:1">
+          <label for="g-q">Search terms</label>
+          <input
+            type="search"
+            id="g-q"
+            placeholder="MAWB, cut-off, dry ice, ULD…"
+            autocomplete="off"
+            style="inline-size:100%"
+          />
+        </div>
+        <div class="field">
+          <label for="g-cat">Category</label>
+          <select id="g-cat">
+            <option value="">All categories</option>
+            {CATEGORIES.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </div>
+        <button type="button" class="btn btn--secondary" id="g-reset">Clear</button>
+      </form>
+
+      <p class="resultcount" id="g-count" role="status" aria-live="polite">
+        Showing <strong>{total}</strong> of {total} terms
+      </p>
+
+      <div id="g-body" class="stack-6">
+        {
+          CATEGORIES.map((category) => {
+            const entries = entriesByCategory(category);
+            if (entries.length === 0) return null;
+            return (
+              <section class="glossary__group" data-category={category}>
+                <h2 class="glossary__heading">{category}</h2>
+                <dl class="glossary">
+                  {entries.map((e) => (
+                    <div
+                      class="glossary__entry"
+                      id={e.id}
+                      data-category={category}
+                      data-search={`${e.term} ${e.short ?? ""} ${e.definition} ${e.inPractice ?? ""}`.toLowerCase()}
+                    >
+                      <dt>
+                        <span class="glossary__term">{e.term}</span>
+                        {e.short && <span class="glossary__short">{e.short}</span>}
+                      </dt>
+                      <dd>
+                        <p>{e.definition}</p>
+                        {e.inPractice && (
+                          <p class="glossary__practice">
+                            <strong>In practice.</strong> {e.inPractice}
+                          </p>
+                        )}
+                        <p class="glossary__meta">
+                          <span class="glossary__sourcetag">
+                            {e.source.kind === "standard"
+                              ? "Source"
+                              : e.source.kind === "tool"
+                                ? "Tool"
+                                : "Simulation"}
+                          </span>
+                          {"url" in e.source ? (
+                            <a href={e.source.url}>{e.source.label}</a>
+                          ) : (
+                            <span>{e.source.label}</span>
+                          )}
+                          {e.seeAlso?.map((s) => (
+                            <>
+                              {" · "}
+                              <a href={href(s.href)}>{s.label}</a>
+                            </>
+                          ))}
+                        </p>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            );
+          })
+        }
+      </div>
+
+      <div class="emptystate" id="g-empty" hidden>
+        <p>No terms match that search. Clear it, or try a broader word.</p>
+        <p style="margin-block-start: var(--s-4)">
+          <button type="button" class="btn btn--secondary" id="g-reset-2">Clear search</button>
+        </p>
+      </div>
+
+      <p class="text-sm muted">
+        Where a term is marked <strong>Simulation</strong>, the figure or rule is specific to
+        SDG Airlines and comes from its own published material — it is not a general industry
+        standard. See <a href={href("/resources/sources/")}>sources and references</a>.
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById("g-filters");
+      var body = document.getElementById("g-body");
+      var count = document.getElementById("g-count");
+      var empty = document.getElementById("g-empty");
+      if (!form || !body || !count || !empty) return;
+
+      var entries = Array.prototype.slice.call(body.querySelectorAll(".glossary__entry"));
+      var groups = Array.prototype.slice.call(body.querySelectorAll(".glossary__group"));
+      var total = entries.length;
+      var q = document.getElementById("g-q");
+      var cat = document.getElementById("g-cat");
+
+      function apply(mode) {
+        var qv = q.value.trim().toLowerCase();
+        var cv = cat.value;
+        var shown = 0;
+
+        entries.forEach(function (el) {
+          var ok =
+            (!qv || el.dataset.search.indexOf(qv) !== -1) &&
+            (!cv || el.dataset.category === cv);
+          el.hidden = !ok;
+          if (ok) shown++;
+        });
+
+        // Hide a whole group once nothing in it is left.
+        groups.forEach(function (g) {
+          var any = Array.prototype.slice
+            .call(g.querySelectorAll(".glossary__entry"))
+            .some(function (el) { return !el.hidden; });
+          g.hidden = !any;
+        });
+
+        count.innerHTML = "Showing <strong>" + shown + "</strong> of " + total + " terms";
+        empty.hidden = shown !== 0;
+        body.hidden = shown === 0;
+
+        if (mode !== "none") {
+          var p = new URLSearchParams();
+          if (qv) p.set("q", q.value.trim());
+          if (cv) p.set("category", cv);
+          var s = p.toString();
+          var url = s ? "?" + s : location.pathname;
+          if (mode === "push") history.pushState(null, "", url);
+          else history.replaceState(null, "", url);
+        }
+      }
+
+      function readUrl() {
+        var p = new URLSearchParams(location.search);
+        q.value = p.get("q") || "";
+        cat.value = p.get("category") || "";
+        apply("none");
+      }
+
+      form.addEventListener("input", function () { apply("replace"); });
+      form.addEventListener("change", function (e) {
+        apply(e.target === q ? "replace" : "push");
+      });
+      form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+      function reset() { q.value = ""; cat.value = ""; apply("push"); q.focus(); }
+      document.getElementById("g-reset").addEventListener("click", reset);
+      document.getElementById("g-reset-2").addEventListener("click", reset);
+      window.addEventListener("popstate", readUrl);
+
+      readUrl();
+
+      // A link straight to #mawb must not land on a hidden entry.
+      if (location.hash) {
+        var target = document.getElementById(location.hash.slice(1));
+        if (target && target.hidden) reset();
+      }
+    })();
+  </script>
+</Base>

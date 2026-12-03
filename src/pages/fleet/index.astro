@@ -15,6 +15,7 @@ import shotNannerl from "../../assets/fleet/aircraft-sdgg-nannerl.jpg";
 import shotFrancesca from "../../assets/fleet/aircraft-sdaa-francesca.jpg";
 import shotLili from "../../assets/fleet/aircraft-sdhh-lili.png";
 import shotNatilus from "../../assets/fleet/aircraft-natilus-sandbox.jpg";
+import heroAtr from "../../assets/photos/atr-72-600f-olivia.webp";
 
 const types = fleetTypes();
 
@@ -62,6 +63,30 @@ const typeInfo: Record<
     summary: "Hydrogen road feeder",
     detail:
       "A zero-emission hydrogen Class 8 truck, not an aircraft. It operates the short feeder legs in the simulation, which is why it appears in the rotation alongside the freighters — a reminder that air cargo moves by road at both ends.",
+    image: typeHyzon,
+    alt: "A Hyzon Class 8 hydrogen-powered freight truck.",
+  },
+};
+
+/**
+ * Where no photograph of the individual aircraft exists, fall back to an
+ * image of its TYPE and say so on the tile.
+ *
+ * This is not a stand-in for a different aircraft: the airframe shown is the
+ * one that tail actually flies, which is the fact a learner needs. What it
+ * cannot show is that specific registration, so the tile states that rather
+ * than letting the picture imply it.
+ */
+const typeFallback: Record<string, { image: ImageMetadata; alt: string }> = {
+  "ATR 72-600F": {
+    image: heroAtr,
+    alt: "An SDG Airlines ATR 72-600F freighter in the airline's blue livery.",
+  },
+  "AIRBUS A350F": {
+    image: typeA350,
+    alt: "An Airbus A350F widebody freighter with the main deck cargo door open.",
+  },
+  "HYZON CLASS 8": {
     image: typeHyzon,
     alt: "A Hyzon Class 8 hydrogen-powered freight truck.",
   },
@@ -132,20 +157,28 @@ const named = ROTATIONS.slice().sort((a, b) => a.aircraft.localeCompare(b.aircra
         {
           named.map((r) => {
             const photo = tailPhoto[r.tail];
+            const fallback = photo ? undefined : typeFallback[r.model];
+            const shown = photo ?? fallback;
             return (
               <li class="tail">
-                {/* Every tile keeps the same media box whether or not a
-                    photograph exists, so the grid stays even. The fallback
-                    states the registration rather than faking an image. */}
-                {photo ? (
+                {/* Every tile keeps the same media box, so the grid stays
+                    even. Where the individual aircraft has no photograph, the
+                    type is shown and the tile says so — the airframe is right,
+                    the registration is not pictured. */}
+                {shown ? (
                   <div class="tail__media">
                     <Image
-                      src={photo.image}
-                      alt={photo.alt}
+                      src={shown.image}
+                      alt={
+                        photo
+                          ? shown.alt
+                          : `${shown.alt} This shows the type, not ${r.tail} itself.`
+                      }
                       widths={[320, 640]}
                       sizes="(min-width: 64rem) 22vw, (min-width: 40rem) 45vw, 92vw"
                       loading="lazy"
                     />
+                    {fallback && <span class="tail__typetag">Type shown</span>}
                   </div>
                 ) : (
                   <div class="tail__media tail__media--none" aria-hidden="true">
@@ -180,8 +213,10 @@ const named = ROTATIONS.slice().sort((a, b) => a.aircraft.localeCompare(b.aircra
         }
       </ul>
       <p class="text-xs faint">
-        Photography is available for four of the {ROTATIONS.length} tails. The rest are listed
-        without it rather than with a stand-in image.
+        Four of the {ROTATIONS.length} tails have their own photograph. The rest show their
+        <strong> type</strong>, marked "Type shown" — the airframe is the one that tail flies,
+        but the picture is not of that registration. No aircraft is represented by a different
+        type.
       </p>
     </div>
   </section>

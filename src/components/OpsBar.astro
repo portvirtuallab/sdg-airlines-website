@@ -9,7 +9,9 @@ import { TOOLS, href } from "../lib/site";
  * context before they land on the form.
  */
 const tiles = [
-  { ...TOOLS.quote, href: TOOLS.quote.url, external: true },
+  // The ops bar goes straight to the form: someone who clicked this tile has
+  // already decided they want a rate.
+  { ...TOOLS.quoteDirect, label: "Get a simulated quote", href: TOOLS.quoteDirect.url, external: true },
   { ...TOOLS.arrival, href: TOOLS.arrival.url, external: true },
   {
     label: "Get a Master AWB number",

@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { AIRPORTS, SERVICES, LEGS, stationLabel } from "../lib/network";
 import { href } from "../lib/site";
+import { GLOSSARY } from "../data/glossary";
 
 /**
  * The search index is generated from the same structured content the pages
@@ -71,6 +72,19 @@ export const GET: APIRoute = async () => {
         terms: `${e.data.title} ${e.data.description}`.toLowerCase(),
       });
     }
+  }
+
+  // Glossary terms are searchable individually and deep-link to their anchor,
+  // so looking up "MAWB" lands on the definition rather than on a long page.
+  for (const g of GLOSSARY) {
+    entries.push({
+      kind: "Term",
+      code: g.short ? undefined : undefined,
+      title: g.short ? `${g.term} (${g.short})` : g.term,
+      subtitle: g.definition.slice(0, 140),
+      href: url(`/resources/glossary/#${g.id}`),
+      terms: `${g.term} ${g.short ?? ""} ${g.definition} ${g.category}`.toLowerCase(),
+    });
   }
 
   const pages = [

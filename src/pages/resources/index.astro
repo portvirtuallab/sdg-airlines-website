@@ -2,10 +2,31 @@
 import Base from "../../layouts/Base.astro";
 import { getCollection } from "astro:content";
 import { href, TOOLS } from "../../lib/site";
+import { GLOSSARY } from "../../data/glossary";
 
 const entries = (await getCollection("resources")).sort(
   (a, b) => a.data.order - b.data.order
 );
+
+/** Reference pages on this site that are not content-collection entries. */
+const sitePages = [
+  {
+    title: "Air cargo glossary",
+    description:
+      "The terms this site puts on screen — schedules, documents, cargo types, ULDs, ground handling, invoice charges and the codes — each with its source.",
+    url: href("/resources/glossary/"),
+    kind: "reference",
+    tail: `${GLOSSARY.length} terms`,
+  },
+  {
+    title: "Sources and references",
+    description:
+      "What is a real industry standard, what is operational data, and what exists only inside the simulation.",
+    url: href("/resources/sources/"),
+    kind: "reference",
+    tail: "Provenance",
+  },
+];
 
 /** Tools live outside this repository but belong in the same index. */
 const toolEntries = [
@@ -49,6 +70,16 @@ const kindLabel: Record<string, string> = {
       <p class="resultcount" id="r-count" role="status" aria-live="polite"></p>
 
       <ul class="dirlist" id="res-list">
+        {
+          sitePages.map((p) => (
+            <li class="dirrow" data-search={`${p.title} ${p.description} reference glossary sources`.toLowerCase()}>
+              <span class="dirrow__code">Reference</span>
+              <span class="dirrow__name"><a href={p.url}>{p.title}</a></span>
+              <p class="dirrow__meta">{p.description}</p>
+              <span class="dirrow__tail">{p.tail}</span>
+            </li>
+          ))
+        }
         {
           entries.map((e) => (
             <li class="dirrow" data-search={`${e.data.title} ${e.data.description} ${e.data.kind}`.toLowerCase()}>

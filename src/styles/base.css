@@ -578,6 +578,62 @@
     background: linear-gradient(90deg, var(--c-brand-cyan), var(--c-brand-navy));
   }
 
+  /* ── Glossary ──────────────────────────────────────────────────────── */
+  .glossary__heading {
+    font-size: var(--t-lg);
+    font-family: var(--font-mono);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-ink-faint);
+    padding-block-end: var(--s-2);
+    border-block-end: 2px solid var(--c-brand-cyan);
+    margin-block-end: var(--s-4);
+  }
+  .glossary { margin: 0; }
+  .glossary__entry {
+    display: grid;
+    gap: var(--s-1) var(--s-5);
+    padding-block: var(--s-4);
+    border-block-end: 1px solid var(--c-line);
+    scroll-margin-block-start: calc(var(--header-h) + var(--s-5));
+  }
+  @media (min-width: 52rem) {
+    .glossary__entry { grid-template-columns: 15rem minmax(0, 1fr); }
+  }
+  .glossary__entry:target {
+    background: var(--c-signal-wash);
+    border-radius: var(--r-md);
+    padding-inline: var(--s-3);
+  }
+  .glossary__entry dt { margin: 0; }
+  .glossary__entry dd { margin: 0; }
+  .glossary__entry dd > * + * { margin-block-start: var(--s-2); }
+  .glossary__entry p { margin: 0; max-width: 62ch; }
+  .glossary__term { font-weight: 660; font-size: var(--t-base); display: block; }
+  .glossary__short {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    color: var(--c-ink-faint);
+    margin-block-start: 0.15rem;
+  }
+  .glossary__practice { color: var(--c-ink-muted); font-size: var(--t-sm); }
+  .glossary__meta { font-size: var(--t-xs); color: var(--c-ink-faint); }
+  .glossary__sourcetag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--c-ink-muted);
+    background: var(--c-surface-sunk);
+    border-radius: var(--r-sm);
+    padding: 0.1rem var(--s-2);
+    margin-inline-end: var(--s-2);
+  }
+
   /* ── Photo gallery ─────────────────────────────────────────────────── */
   .gallery {
     display: grid;
@@ -627,7 +683,23 @@
     transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
   }
   .tail:hover { border-color: var(--c-line-strong); box-shadow: var(--e-2); }
-  .tail__media { aspect-ratio: 4 / 3; background: var(--c-surface-sunk); }
+  .tail__media { position: relative; aspect-ratio: 4 / 3; background: var(--c-surface-sunk); }
+
+  /* Marks a tile whose picture is of the type, not of that registration. */
+  .tail__typetag {
+    position: absolute;
+    inset-block-start: var(--s-2);
+    inset-inline-start: var(--s-2);
+    padding: 0.15rem var(--s-2);
+    border-radius: var(--r-sm);
+    background: color-mix(in srgb, var(--c-board) 86%, transparent);
+    color: var(--c-board-ink);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
   .tail__media img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
   .tail__body { padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-1); }
   /* Keeps the grid even when a tail has no photograph, and says so rather

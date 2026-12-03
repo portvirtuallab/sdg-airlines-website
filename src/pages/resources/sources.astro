@@ -1,0 +1,226 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href, TOOLS, EXTERNAL } from "../../lib/site";
+import { PROVENANCE, AIRPORTS, SERVICES, LEGS, LANES } from "../../lib/network";
+import { GLOSSARY } from "../../data/glossary";
+
+const tariffDate = PROVENANCE.generatedAt.slice(0, 10);
+
+/** The published standards the teaching material rests on. */
+const standards = [
+  {
+    title: "IATA Dangerous Goods Regulations (DGR)",
+    url: "https://www.iata.org/en/publications/dgr/",
+    what: "The global reference for shipping dangerous goods by air, and the only standard airlines recognise. Published annually; lists around 3,000 substances and articles.",
+    usedFor: "Classification, the nine hazard classes, UN numbers, carriage limits, the shipper's declaration.",
+    page: { label: "Dangerous goods", href: "/cargo-services/dangerous-goods/" },
+  },
+  {
+    title: "IATA Perishable Cargo Regulations (PCR)",
+    url: "https://www.iata.org/en/publications/store/perishable-cargo-regulations/",
+    what: "The manual governing the carriage of perishables.",
+    usedFor: "Acceptance, marking and labelling, packaging, and shipper and carrier responsibilities — sections 1.2 and 1.3, Appendix D for handling codes, chapter 5 for packaging.",
+    page: { label: "Perishable goods", href: "/cargo-services/perishable-goods/" },
+  },
+  {
+    title: "IATA Temperature Control Regulations (TCR)",
+    url: "https://www.iata.org/en/publications/store/temperature-control-regulations/",
+    what: "The manual governing time- and temperature-sensitive goods.",
+    usedFor: "What must be agreed before a carrier can accept temperature-controlled goods, documentation and labelling, dry ice as a dangerous good.",
+    page: { label: "Temperature controlled", href: "/cargo-services/temperature-controlled/" },
+  },
+  {
+    title: "European Commission — reducing emissions from aviation",
+    url: "https://ec.europa.eu/clima/eu-action/transport-emissions/reducing-emissions-aviation_en",
+    what: "The EU policy framework: the revised EU ETS, climate neutrality by 2050, a 55% net reduction by 2030, and a 90% cut in transport emissions by 2050 against 1990 levels.",
+    usedFor: "What the ETS surcharge on a quotation represents.",
+    page: { label: "Sustainability", href: "/about/sustainability/" },
+  },
+  {
+    title: "Alliance for Zero Emission Aviation",
+    url: "https://defence-industry-space.ec.europa.eu/eu-aeronautics-industry/alliance-zero-emission-aviation_en",
+    what: "The EU initiative preparing the aviation ecosystem for hydrogen- and electric-powered aircraft.",
+    usedFor: "Background on alternative propulsion.",
+    page: { label: "Innovation", href: "/about/innovation/" },
+  },
+  {
+    title: "Fly Net Zero — IATA",
+    url: "https://www.iata.org/en/programs/environment/flynetzero/",
+    what: "The industry commitment to net zero carbon emissions by 2050.",
+    usedFor: "Background on the sector's climate commitments.",
+    page: { label: "Sustainability", href: "/about/sustainability/" },
+  },
+  {
+    title: "IATA",
+    url: "https://www.iata.org/",
+    what: "The airline trade association that publishes the regulations above, developed with governments, other associations and ICAO.",
+    usedFor: "The air waybill, handling codes, the check-digit rule, the volumetric factor.",
+    page: { label: "Glossary", href: "/resources/glossary/" },
+  },
+];
+
+/** Where the operational numbers come from. */
+const operational = [
+  {
+    title: "SDG Airlines tariff and network dataset",
+    url: PROVENANCE.source,
+    what: `Generated ${tariffDate}. ${AIRPORTS.length} stations with ICAO codes, coordinates and UTC offsets; ${SERVICES.length} services; ${LEGS.length} legs with flight numbers and timings; 7 aircraft rotations; ${LANES.length} published lanes.`,
+    usedFor:
+      "Every schedule, station, service and fleet figure on this site. Vendored read-only; rates, surcharges and arrival-charge tables are deliberately not copied.",
+    page: { label: "Routes & schedules", href: "/routes-schedules/" },
+  },
+  {
+    title: "Cargo rating desk",
+    url: TOOLS.desk.url,
+    what: "The deployed tools that own rate calculation, destination charges and the printable quotation.",
+    usedFor: "All pricing. This website links to it and calculates nothing itself.",
+    page: { label: "Get a simulated quote", href: "/quote/" },
+  },
+  {
+    title: "Cargo rating desk glossary",
+    url: TOOLS.glossary.url,
+    what: "The 26 rating and pricing terms, maintained alongside the calculator.",
+    usedFor:
+      "Chargeable weight, volumetric factor, rate band, weight break, rate class, minimum charge and the Incoterms in detail — deliberately not duplicated here.",
+    page: { label: "Glossary", href: "/resources/glossary/" },
+  },
+  {
+    title: "Master AWB generator",
+    url: TOOLS.mawb.url,
+    what: "The authorised Port Virtual Lab workflow that issues Master Air Waybill numbers.",
+    usedFor: "The MAWB step of the air export case. Unchanged and not replaced.",
+    page: { label: "Get a Master AWB number", href: "/master-awb/" },
+  },
+];
+---
+
+<Base
+  title="Sources and references"
+  description="Every source this site draws on: the IATA regulations behind the cargo rules, the EU framework behind the emissions charge, the operational dataset behind the schedules, and what is specific to the simulation."
+  path="/resources/sources/"
+  crumbs={[{ label: "Home", href: "/" }, { label: "Resources", href: "/resources/" }]}
+>
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Reference</p>
+        <h1>Sources and references</h1>
+        <p class="hero__lede">
+          What on this site is a real industry standard you can go and read, what is
+          operational data, and what exists only inside the simulation. Worth knowing before
+          you quote any of it in an assignment.
+        </p>
+      </div>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">The short version</span>
+        <p>
+          <strong>The regulatory material is real.</strong> The IATA dangerous goods,
+          perishable cargo and temperature control regimes, the Incoterms, the document
+          families and the structure of an air cargo invoice are reproduced from their sources.
+          <strong> The airline around them is invented.</strong> The {AIRPORTS.length} stations
+          are real airports with their real codes and coordinates, but the services, the
+          aircraft and every rate quoted are constructed for teaching.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>Standards and regulations</h2>
+      <p class="muted">
+        Real, published, and citable. Where this site summarises one, the summary is not a
+        substitute for the manual.
+      </p>
+      <ul class="dirlist">
+        {
+          standards.map((s) => (
+            <li class="dirrow">
+              <span class="dirrow__code">Std</span>
+              <span class="dirrow__name"><a href={s.url}>{s.title}</a></span>
+              <p class="dirrow__meta">
+                {s.what} <strong>Used for:</strong> {s.usedFor}
+              </p>
+              <span class="dirrow__tail">
+                <a href={href(s.page.href)}>{s.page.label}</a>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>Operational data and tools</h2>
+      <p class="muted">
+        Specific to Port Virtual Lab. Accurate within the simulation, and not an industry
+        reference.
+      </p>
+      <ul class="dirlist">
+        {
+          operational.map((s) => (
+            <li class="dirrow">
+              <span class="dirrow__code">PVL</span>
+              <span class="dirrow__name"><a href={s.url}>{s.title}</a></span>
+              <p class="dirrow__meta">
+                {s.what} <strong>Used for:</strong> {s.usedFor}
+              </p>
+              <span class="dirrow__tail">
+                <a href={href(s.page.href)}>{s.page.label}</a>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--prose prose">
+      <h2>How to tell them apart on a page</h2>
+      <p>
+        Every content page on this site states its source, its status and the date it was last
+        reviewed, at the foot of the page. Every glossary entry is tagged
+        <strong> Source</strong> for a published standard, <strong>Tool</strong> for the rating
+        desk, or <strong>Simulation</strong> for something specific to SDG Airlines.
+        There are {GLOSSARY.length} entries, and none is asserted without one.
+      </p>
+
+      <h2>Where the content came from</h2>
+      <p>
+        This site replaced a Google Sites publication. Content migrated from it is marked
+        <strong> verified</strong> where it was reproduced as published, and
+        <strong> rewritten</strong> where a claim had to be corrected — the previous site
+        advertised a CO₂ calculator that does not exist, a workforce of over 100 people, and a
+        TaxiBot trial with a named airport. Those were removed. The full record of what changed
+        and why is in the project's content audit.
+      </p>
+
+      <h2>Where a source is wrong</h2>
+      <p>
+        It happens, and this site does not paper over it. The legacy fleet specification sheets
+        give the Airbus A321P2F a wingspan of 122.08 m, which is not possible for an aircraft
+        that spans roughly 36 m. That figure is published here <strong>with the caveat beside
+        it</strong> rather than silently corrected, because a corrected figure would be one
+        this site invented. The same applies to a "gross volume" given in tonnes and an
+        environmental figure identical across every aircraft type.
+      </p>
+      <p>
+        If you are using those numbers in an assignment, use the caveat too.
+        See the <a href={href("/fleet/")}>fleet page</a>.
+      </p>
+
+      <h2>Image credits</h2>
+      <p>
+        The SDG Airlines logo and the aircraft artwork are supplied by
+        {" "}<a href={EXTERNAL.escola}>Escola Europea – Intermodal Transport</a>. Fleet and
+        ground handling photography comes from the SDG Airlines material published on the
+        previous website. The network map is drawn from the station coordinates in the
+        operational dataset.
+      </p>
+    </div>
+  </section>
+</Base>
