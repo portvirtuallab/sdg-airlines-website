@@ -75,9 +75,35 @@ jobs:
           DEPLOY_ENV: production
 
       - name: Test the production build
-        run: npm test
+        id: test
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee test-output.txt
         env:
           BASE_PATH: ${{ steps.base.outputs.path }}
+
+      # Raw logs need a signed-in session, which makes a red build hard to
+      # diagnose for anyone without repository access. The job summary is
+      # public, so the failure is readable from the run page itself.
+      - name: Publish test output on failure
+        if: failure()
+        run: |
+          {
+            echo '## Test failure'
+            echo
+            echo "Pages base_path output: \`${{ steps.pages.outputs.base_path }}\`"
+            echo "Resolved BASE_PATH: \`${{ steps.base.outputs.path }}\`"
+            echo "Pages origin: \`${{ steps.pages.outputs.origin }}\`"
+            echo
+            echo '### Test output'
+            echo '```'
+            tail -c 50000 test-output.txt 2>/dev/null || echo '(no test output captured)'
+            echo '```'
+            echo '### dist/ top level'
+            echo '```'
+            ls -la dist 2>/dev/null | head -40 || echo '(no dist directory)'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
