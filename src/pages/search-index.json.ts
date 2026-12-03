@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { AIRPORTS, SERVICES, LEGS, stationLabel } from "../lib/network";
+import { href } from "../lib/site";
 
 /**
  * The search index is generated from the same structured content the pages
@@ -8,8 +9,10 @@ import { AIRPORTS, SERVICES, LEGS, stationLabel } from "../lib/network";
  * It is a static JSON file: no server, no API, nothing to keep running.
  */
 export const GET: APIRoute = async () => {
-  const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
-  const url = (p: string) => `${base}${p}`;
+  // Use the same helper the pages use. Building these by hand produced
+  // "/repo//network/bcn/" when the base path carried a trailing slash: the
+  // pages were fine and only the search index was malformed.
+  const url = href;
 
   const entries: unknown[] = [];
 

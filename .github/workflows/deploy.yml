@@ -45,6 +45,24 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
 
+      # configure-pages derives base_path from the Pages site URL's pathname,
+      # so it may or may not carry a trailing slash depending on how that URL
+      # is stored — "/my-repo" and "/my-repo/" are both possible, and "" for a
+      # user or organisation site at the domain root. Appending "/" blindly
+      # produced "/my-repo//", which Astro silently normalised while the test
+      # suite did not, so the build passed and the tests failed.
+      #
+      # Normalise once, here, and use the result everywhere.
+      - name: Resolve base path
+        id: base
+        run: |
+          set -euo pipefail
+          raw='${{ steps.pages.outputs.base_path }}'
+          trimmed=$(printf '%s' "$raw" | sed -e 's#^/*##' -e 's#/*$##')
+          if [ -z "$trimmed" ]; then path="/"; else path="/$trimmed/"; fi
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+          echo "Pages base path: '$raw' -> '$path'"
+
       # SITE_URL and BASE_PATH come from the Pages configuration itself, so
       # the canonical host, the sitemap and every asset path follow the
       # repository without anyone editing a file. A fork, a rename or a
@@ -53,13 +71,13 @@ jobs:
         run: npm run build
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          BASE_PATH: ${{ steps.base.outputs.path }}
           DEPLOY_ENV: production
 
       - name: Test the production build
         run: npm test
         env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          BASE_PATH: ${{ steps.base.outputs.path }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

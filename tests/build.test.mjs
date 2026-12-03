@@ -15,7 +15,24 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIST = join(ROOT, "dist");
-const BASE = (process.env.BASE_PATH ?? "/sdg-airlines-website/").replace(/\/$/, "");
+
+/**
+ * Normalised base path: a leading slash, no trailing slash, or "" when the
+ * site is served from the domain root.
+ *
+ * This has to tolerate every shape the deployment can hand it —
+ * "/repo", "/repo/", "repo", "//repo//" and "" — because GitHub's
+ * configure-pages derives base_path from a URL pathname and a trailing slash
+ * is not guaranteed. A previous version stripped only ONE trailing slash, so
+ * "/repo//" became "/repo/" and then every link check compared against
+ * "/repo//". Astro normalised the same value and built a correct site, so the
+ * build passed and the tests failed on output that was actually fine.
+ */
+const BASE = (() => {
+  const raw = process.env.BASE_PATH ?? "/sdg-airlines-website/";
+  const trimmed = raw.replace(/^\/+/, "").replace(/\/+$/, "");
+  return trimmed ? `/${trimmed}` : "";
+})();
 
 function walk(dir) {
   if (!existsSync(dir)) return [];
@@ -29,8 +46,26 @@ const allFiles = walk(DIST);
 const htmlFiles = allFiles.filter((f) => f.endsWith(".html"));
 
 test("the build produced pages", () => {
+  // Printed on every run so a CI failure says which base path was in play.
+  console.log(
+    `base path: BASE_PATH=${JSON.stringify(process.env.BASE_PATH ?? "(unset)")} -> ${JSON.stringify(BASE || "(root)")}`
+  );
   assert.ok(existsSync(DIST), "dist/ does not exist — run `npm run build` first");
   assert.ok(htmlFiles.length > 40, `expected more than 40 pages, got ${htmlFiles.length}`);
+});
+
+test("the base path is normalised whatever shape the deployment supplies", () => {
+  // Guards the exact regression above: these must all reduce identically.
+  const normalise = (raw) => {
+    const trimmed = raw.replace(/^\/+/, "").replace(/\/+$/, "");
+    return trimmed ? `/${trimmed}` : "";
+  };
+  for (const variant of ["/repo", "/repo/", "repo", "repo/", "//repo//"]) {
+    assert.equal(normalise(variant), "/repo", `"${variant}" did not normalise`);
+  }
+  for (const rootish of ["", "/", "//"]) {
+    assert.equal(normalise(rootish), "", `"${rootish}" should mean the domain root`);
+  }
 });
 
 test("every legacy redirect points below the base path", () => {
