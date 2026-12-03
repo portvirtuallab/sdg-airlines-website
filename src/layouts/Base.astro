@@ -1,0 +1,219 @@
+---
+import { SITE, NAV, EXTERNAL, TOOLS, href, canonical } from "../lib/site";
+import "../styles/tokens.css";
+import "../styles/base.css";
+
+interface Props {
+  title: string;
+  /** Unique, written per page. Never reused between pages. */
+  description: string;
+  /** Base-relative path of this page, used for canonical and nav state. */
+  path: string;
+  /** Optional breadcrumb trail, excluding the current page. */
+  crumbs?: { label: string; href: string }[];
+  /** Suppress the title suffix on the homepage. */
+  bareTitle?: boolean;
+}
+
+const { title, description, path, crumbs = [], bareTitle = false } = Astro.props;
+
+const fullTitle = bareTitle ? title : `${title} — ${SITE.name}`;
+const canonicalUrl = canonical(path);
+const isProduction = import.meta.env.DEPLOY_ENV === "production";
+
+/** A nav item is current when the page sits at or below it. */
+const current = (itemHref: string) =>
+  path === itemHref || (itemHref !== "/" && path.startsWith(itemHref));
+---
+
+<!doctype html>
+<html lang={SITE.locale} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    {/* Preview deployments stay out of the index; production goes in. */}
+    {!isProduction && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="en" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <meta name="theme-color" content="#faf8f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)" />
+
+    <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={href("/sitemap-index.xml")} />
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+
+    <header class="masthead">
+      <div class="shell shell--wide masthead__bar">
+        <a class="brand" href={href("/")}>
+          <span class="brand__mark" aria-hidden="true">{SITE.awbPrefix}</span>
+          <span>
+            <span class="brand__name">{SITE.name}</span>
+            <span class="brand__sub">Port Virtual Lab · Simulation</span>
+          </span>
+        </a>
+
+        {/* The visible label shortens on narrow screens, so the accessible
+            name is set explicitly and does not change with the viewport. */}
+        <a
+          class="btn btn--primary masthead__cta"
+          href={TOOLS.quote.url}
+          aria-label="Get a simulated quote"
+        >
+          <span class="masthead__cta-long">Get a simulated quote</span>
+          <span class="masthead__cta-short">Quote</span>
+        </a>
+
+        <button
+          class="btn btn--ghost navtoggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+        >
+          <span class="navtoggle__bars" aria-hidden="true"></span>
+          Menu
+        </button>
+
+        <nav class="nav" id="site-nav" aria-label="Main">
+          {
+            NAV.map((item) => (
+              <a
+                class="nav__link"
+                href={href(item.href)}
+                aria-current={current(item.href) ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <a class="nav__link nav__link--util" href={EXTERNAL.pvl}>PVL.ONE</a>
+        </nav>
+      </div>
+    </header>
+
+    <script is:inline>
+      // Progressive enhancement only: without this the nav is a plain,
+      // always-visible list of links and every destination stays reachable.
+      document.documentElement.classList.remove("no-js");
+      (function () {
+        var btn = document.querySelector(".navtoggle");
+        var nav = document.getElementById("site-nav");
+        if (!btn || !nav) return;
+        function setOpen(open) {
+          btn.setAttribute("aria-expanded", String(open));
+          document.documentElement.classList.toggle("nav-open", open);
+        }
+        btn.addEventListener("click", function () {
+          setOpen(btn.getAttribute("aria-expanded") !== "true");
+        });
+        // Escape closes and returns focus to the control that opened it.
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && btn.getAttribute("aria-expanded") === "true") {
+            setOpen(false);
+            btn.focus();
+          }
+        });
+        // A viewport that grows past the breakpoint must not leave the
+        // document stuck in the "open" state.
+        var mq = window.matchMedia("(min-width: 64rem)");
+        (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(
+          function () {
+            if (mq.matches) setOpen(false);
+          }
+        );
+      })();
+    </script>
+
+    <main id="main">
+      {
+        crumbs.length > 0 && (
+          <div class="shell shell--wide" style="padding-block-start: var(--s-5)">
+            <nav class="crumbs" aria-label="Breadcrumb">
+              <ol>
+                {crumbs.map((c) => (
+                  <li>
+                    <a href={href(c.href)}>{c.label}</a>
+                  </li>
+                ))}
+                <li aria-current="page">{title}</li>
+              </ol>
+            </nav>
+          </div>
+        )
+      }
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="shell shell--wide">
+        <div class="footer__grid">
+          <div>
+            <h2>Plan a shipment</h2>
+            <ul>
+              <li><a href={TOOLS.quote.url}>{TOOLS.quote.label}</a></li>
+              <li><a href={TOOLS.arrival.url}>{TOOLS.arrival.label}</a></li>
+              <li><a href={href("/master-awb/")}>Get a Master AWB number</a></li>
+              <li><a href={TOOLS.glossary.url}>{TOOLS.glossary.label}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Operations</h2>
+            <ul>
+              <li><a href={href("/routes-schedules/")}>Routes &amp; schedules</a></li>
+              <li><a href={href("/network/")}>Network</a></li>
+              <li><a href={href("/fleet/")}>Fleet</a></li>
+              <li><a href={href("/cargo-services/")}>Cargo services</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Reference</h2>
+            <ul>
+              <li><a href={href("/resources/")}>Resource index</a></li>
+              <li><a href={href("/resources/downloads/")}>Downloads</a></li>
+              <li><a href={href("/resources/ulds/")}>ULD specifications</a></li>
+              <li><a href={href("/search/")}>Search the site</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Programme</h2>
+            <ul>
+              <li><a href={href("/about/")}>About SDG Airlines</a></li>
+              <li><a href={EXTERNAL.pvl}>PVL.ONE</a></li>
+              <li><a href={EXTERNAL.escola}>Escola Europea</a></li>
+              <li><a href={TOOLS.exercise.url}>Air export exercise</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer__legal stack-3">
+          <p>
+            <strong>SDG Airlines is a training simulation.</strong> It is operated by
+            {" "}{SITE.operator} as part of {SITE.programme}. It is not a real airline, it
+            carries no cargo and it sells no service. Rates, schedules and documents produced
+            here exist only for classroom exercises.
+          </p>
+          <p>
+            PortVirtualLab © Escola Europea Short Sea Shipping, Spain. The Port Virtual Lab®
+            name and mark, along with SDG Lines®, SDG Airlines®, MEDtrade® and Playforwarding®,
+            are owned by Escola Europea de Short Sea Shipping AEIE.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

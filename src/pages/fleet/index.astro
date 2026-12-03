@@ -1,0 +1,150 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href } from "../../lib/site";
+import { ROTATIONS, SERVICES, fleetTypes, serviceById, PROVENANCE } from "../../lib/network";
+
+const types = fleetTypes();
+
+/** Editorial description per type, migrated from the legacy fleet page. */
+const typeNotes: Record<string, { summary: string; detail: string }> = {
+  "ATR 72-600F": {
+    summary: "Regional freighter",
+    detail:
+      "Developed by extending the fuselage of the ATR 42 to meet operator demand for higher-capacity regional aircraft. Used on the short Mediterranean and West African legs.",
+  },
+  "AIRBUS A321P2F": {
+    summary: "Narrowbody passenger-to-freighter conversion",
+    detail:
+      "Payload capability up to 27 t. Up to 14 full container positions on the main deck, plus the A320-family container — up to 10 positions — and pallet loading on the lower deck.",
+  },
+  "AIRBUS A350F": {
+    summary: "Widebody freighter",
+    detail:
+      "Built on the A350 airframe: over 70% advanced materials — composites, titanium and modern aluminium alloys — making it lighter than competitors, more resistant to corrosion and cheaper to maintain. Flown on the long Asia legs.",
+  },
+  "HYZON CLASS 8": {
+    summary: "Hydrogen road feeder",
+    detail:
+      "A zero-emission hydrogen Class 8 truck, not an aircraft. It operates the short feeder legs in the simulation, which is why it appears in the rotation alongside the freighters.",
+  },
+};
+
+const tailPrefixes = [...new Set(ROTATIONS.map((r) => r.tail.split("-")[0]))];
+---
+
+<Base
+  title="Fleet"
+  description={`The ${ROTATIONS.length} aircraft and vehicles in the SDG Airlines simulation across ${types.length} types, each with its registration, rotation cycle and the services it flies.`}
+  path="/fleet/"
+  crumbs={[{ label: "Home", href: "/" }, { label: "Network", href: "/network/" }]}
+>
+  <section class="section">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Operations</p>
+        <h1>Fleet</h1>
+        <p class="muted" style="max-width: 62ch; margin-block-start: var(--s-4)">
+          {ROTATIONS.length} aircraft and vehicles across {types.length} types. Each one is
+          assigned to a fixed rotation, which is what makes the schedule repeat. The aircraft
+          are named after women in music and aviation.
+        </p>
+      </div>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">Simulation</span>
+        <p>
+          This fleet exists only in the simulation. Registrations are exercise fixtures and
+          are not real aircraft registrations.
+        </p>
+      </div>
+
+      <h2>Registrations</h2>
+      <ul class="dirlist">
+        {
+          ROTATIONS.slice()
+            .sort((a, b) => a.aircraft.localeCompare(b.aircraft))
+            .map((r) => (
+              <li class="dirrow">
+                <span class="dirrow__code">{r.tail}</span>
+                <span class="dirrow__name">{r.aircraft}</span>
+                <p class="dirrow__meta">
+                  {r.model} ·{" "}
+                  {r.services.map((s, i) => {
+                    const svc = SERVICES.find((x) => x.service === s);
+                    return (
+                      <>
+                        {i > 0 && ", "}
+                        {svc ? <a href={href(`/routes-schedules/${svc.id}/`)}>{svc.service}</a> : s}
+                      </>
+                    );
+                  })}
+                </p>
+                <span class="dirrow__tail">
+                  {r.cycleDays != null ? `${r.cycleDays}-day cycle` : "cycle unavailable"}
+                </span>
+              </li>
+            ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <h2>Types</h2>
+      {
+        types.map((t) => {
+          const note = typeNotes[t.model];
+          return (
+            <article class="card" style="gap: var(--s-3)">
+              <p class="eyebrow" style="margin:0">{note?.summary ?? "Type"}</p>
+              <h3 style="font-size: var(--t-xl)">{t.model}</h3>
+              {note && <p style="max-width:62ch">{note.detail}</p>}
+              <p class="text-sm muted" style="margin:0">
+                {t.tails.length} in the fleet:{" "}
+                {t.tails.map((x) => `${x.aircraft} (${x.tail})`).join(", ")}
+              </p>
+            </article>
+          );
+        })
+      }
+
+      <div class="prose">
+        <h2>Loading</h2>
+        <p>
+          The aircraft are equipped with a semi-automatic Cargo Loading System — an electrically
+          powered system that allows ULDs to be carried in the aircraft, reducing manpower and
+          loading and unloading time.
+        </p>
+        <p>
+          Which ULDs each type accepts is set out on the
+          {" "}<a href={href("/resources/ulds/")}>ULD specifications</a> page.
+        </p>
+
+        <h2>Not in commercial service</h2>
+        <p>
+          The legacy fleet page also lists a <strong>Natilus 60T</strong> — a blended-wing,
+          autonomous freighter design — as part of a "New limits for air freight" project in the
+          SDG Airlines sandbox. It is <strong>not used for commercial operations</strong> and it
+          does not appear in any rotation, so it carries no schedule and cannot be rated. It is
+          described on the <a href={href("/about/innovation/")}>innovation</a> page.
+        </p>
+
+        <h2>A note on registrations</h2>
+        <p>
+          The registrations above come from the operational dataset and all use the
+          {" "}<span class="code">{tailPrefixes.join(", ")}</span> prefix. The legacy website
+          showed the same four aircraft with an <span class="code">EI-</span> prefix. The two
+          sources disagreed; the product owner confirmed on 3 December 2026 that
+          <span class="code">{tailPrefixes.join(", ")}</span> is correct, and the legacy
+          registrations should be treated as superseded.
+        </p>
+      </div>
+
+      <p class="text-sm faint">
+        Fleet and rotation data from the cargo rating desk, generated
+        {" "}{PROVENANCE.generatedAt.slice(0, 10)}.
+      </p>
+    </div>
+  </section>
+</Base>

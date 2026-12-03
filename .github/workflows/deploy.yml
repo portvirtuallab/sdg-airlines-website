@@ -1,0 +1,100 @@
+name: Deploy to GitHub Pages
+
+# Default-branch deployment, gated on the same checks CI runs.
+#
+# Repository setting required before the first run:
+#   Settings → Pages → Build and deployment → Source → GitHub Actions
+#
+# Reference:
+#   https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
+on:
+  push:
+    branches: [main]
+  # Lets a maintainer redeploy a known-good commit without pushing — see
+  # "Rolling back" in the README.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A queued run is not cancelled, so a deploy that
+# has started is always allowed to finish rather than leaving Pages half-updated.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      # SITE_URL and BASE_PATH come from the Pages configuration itself, so
+      # the canonical host, the sitemap and every asset path follow the
+      # repository without anyone editing a file. A fork, a rename or a
+      # custom domain all just work.
+      - name: Build
+        run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          DEPLOY_ENV: production
+
+      - name: Test the production build
+        run: npm test
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+
+    # The deployment job carries the permissions; the build job does not.
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify the live deployment
+        # Checks the URL GitHub actually published, not an assumed one, and
+        # fails the run if the homepage or a nested route does not serve.
+        run: |
+          set -euo pipefail
+          url="${{ steps.deployment.outputs.page_url }}"
+          echo "Verifying $url"
+          for path in "" "routes-schedules/" "network/bcn/" "quote/" "master-awb/"; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 --retry-all-errors "${url}${path}")
+            echo "  ${code}  ${url}${path}"
+            [ "$code" = "200" ] || { echo "::error::${url}${path} returned ${code}"; exit 1; }
+          done
+          echo "Live deployment verified at $url"

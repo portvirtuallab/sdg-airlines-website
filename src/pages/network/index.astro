@@ -1,0 +1,190 @@
+---
+import Base from "../../layouts/Base.astro";
+import NetworkMap from "../../components/NetworkMap.astro";
+import { href } from "../../lib/site";
+import {
+  AIRPORTS,
+  SERVICES,
+  LANES,
+  servicesAt,
+  lanesFrom,
+  isHub,
+  formatOffset,
+} from "../../lib/network";
+
+const stations = AIRPORTS.slice().sort((a, b) => a.code.localeCompare(b.code));
+const countries = [...new Set(stations.map((s) => s.country))].sort();
+---
+
+<Base
+  title="Network"
+  description={`The ${AIRPORTS.length} stations in the SDG Airlines simulated network, with ICAO codes, local time offsets, the services that call there and the number of published lanes.`}
+  path="/network/"
+>
+  <section class="section">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Operations</p>
+        <h1>Network</h1>
+        <p class="muted" style="max-width: 62ch; margin-block-start: var(--s-4)">
+          {AIRPORTS.length} stations across {countries.length} countries,
+          {" "}{SERVICES.length} services and {LANES.length} published lanes. Hubs are marked.
+        </p>
+      </div>
+
+      <NetworkMap />
+
+      <!-- ── Filters ─────────────────────────────────────────────── -->
+      <form class="filters" id="station-filters" role="search" aria-label="Filter stations">
+        <div class="field">
+          <label for="n-q">Search</label>
+          <input
+            type="search"
+            id="n-q"
+            name="q"
+            placeholder="IATA or ICAO code, city, airport or country"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="n-service">Service</label>
+          <select id="n-service" name="service">
+            <option value="">All services</option>
+            {SERVICES.map((s) => <option value={s.service}>{s.emblem} — {s.service}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="n-country">Country</label>
+          <select id="n-country" name="country">
+            <option value="">All countries</option>
+            {countries.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </div>
+        <button type="button" class="btn btn--secondary" id="n-reset">Clear filters</button>
+      </form>
+
+      <p class="resultcount" id="n-count" role="status" aria-live="polite">
+        Showing <strong>{stations.length}</strong> of {stations.length} stations
+      </p>
+
+      <ul class="dirlist" id="station-list">
+        {
+          stations.map((a) => {
+            const svc = servicesAt(a.code);
+            return (
+              <li
+                class="dirrow"
+                data-country={a.country}
+                data-services={svc.map((s) => s.service).join("|")}
+                data-search={`${a.code} ${a.icao ?? ""} ${a.city} ${a.name} ${a.country}`.toLowerCase()}
+              >
+                <span class="dirrow__code">{a.code}</span>
+                <span class="dirrow__name">
+                  <a href={href(`/network/${a.code.toLowerCase()}/`)}>{a.city}</a>
+                  {isHub(a.code) && <span class="emblem" style="margin-inline-start: var(--s-2)">Hub</span>}
+                </span>
+                <p class="dirrow__meta">
+                  {a.name} · {a.country}
+                  {svc.length > 0 && <> · {svc.map((s) => s.emblem).join(", ")}</>}
+                </p>
+                <span class="dirrow__tail">
+                  {formatOffset(a.utcOffset)} · {lanesFrom(a.code)} lanes
+                </span>
+              </li>
+            );
+          })
+        }
+      </ul>
+
+      <div class="emptystate" id="n-empty" hidden>
+        <p>No stations match these filters. Clear the filters or try a different airport.</p>
+        <p style="margin-block-start: var(--s-4)">
+          <button type="button" class="btn btn--secondary" id="n-reset-2">Clear filters</button>
+        </p>
+      </div>
+
+      <p class="text-sm muted">
+        Looking for aircraft rather than stations? See the <a href={href("/fleet/")}>fleet</a>.
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById("station-filters");
+      var list = document.getElementById("station-list");
+      var count = document.getElementById("n-count");
+      var empty = document.getElementById("n-empty");
+      if (!form || !list || !count || !empty) return;
+
+      var rows = Array.prototype.slice.call(list.children);
+      var total = rows.length;
+      var q = document.getElementById("n-q");
+      var service = document.getElementById("n-service");
+      var country = document.getElementById("n-country");
+
+      function apply(mode) {
+        var qv = q.value.trim().toLowerCase();
+        var sv = service.value;
+        var cv = country.value;
+        var shown = 0;
+
+        // Exact IATA code matches rank first: if the query is exactly a code,
+        // only that station is shown rather than every partial text match.
+        var exact = qv.length === 3
+          ? rows.filter(function (r) { return r.dataset.search.indexOf(qv + " ") === 0; })
+          : [];
+
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var textOk = !qv || r.dataset.search.indexOf(qv) !== -1;
+          if (exact.length && qv) textOk = exact.indexOf(r) !== -1;
+          var ok =
+            textOk &&
+            (!sv || r.dataset.services.split("|").indexOf(sv) !== -1) &&
+            (!cv || r.dataset.country === cv);
+          r.hidden = !ok;
+          if (ok) shown++;
+        }
+
+        count.innerHTML = "Showing <strong>" + shown + "</strong> of " + total + " stations";
+        empty.hidden = shown !== 0;
+        list.hidden = shown === 0;
+
+        if (mode !== "none") {
+          var p = new URLSearchParams();
+          if (qv) p.set("q", q.value.trim());
+          if (sv) p.set("service", sv);
+          if (cv) p.set("country", cv);
+          var s = p.toString();
+          var url = s ? "?" + s : location.pathname;
+          if (mode === "push") history.pushState(null, "", url);
+          else history.replaceState(null, "", url);
+        }
+      }
+
+      function readUrl() {
+        var p = new URLSearchParams(location.search);
+        q.value = p.get("q") || "";
+        service.value = p.get("service") || "";
+        country.value = p.get("country") || "";
+        apply("none");
+      }
+
+      form.addEventListener("input", function () { apply("replace"); });
+      form.addEventListener("change", function (e) {
+        apply(e.target === q ? "replace" : "push");
+      });
+      form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+      function reset() {
+        q.value = ""; service.value = ""; country.value = "";
+        apply("push"); q.focus();
+      }
+      document.getElementById("n-reset").addEventListener("click", reset);
+      document.getElementById("n-reset-2").addEventListener("click", reset);
+      window.addEventListener("popstate", readUrl);
+      readUrl();
+    })();
+  </script>
+</Base>

@@ -1,0 +1,179 @@
+---
+import Base from "../../layouts/Base.astro";
+import DepartureBoard from "../../components/DepartureBoard.astro";
+import NetworkMap from "../../components/NetworkMap.astro";
+import { href, TOOLS } from "../../lib/site";
+import {
+  SERVICES,
+  PROVENANCE,
+  boardRows,
+  legsOf,
+  rotationsOf,
+  frequency,
+  airport,
+  stationLabel,
+  blockTime,
+  groundTime,
+} from "../../lib/network";
+
+export function getStaticPaths() {
+  return SERVICES.map((s) => ({ params: { service: s.id }, props: { service: s } }));
+}
+
+const { service } = Astro.props;
+const legs = legsOf(service.service);
+const rotations = rotationsOf(service.service);
+const rows = boardRows(service.service);
+const tariffDate = PROVENANCE.generatedAt.slice(0, 10);
+
+const called = [...new Set(legs.flatMap((l) => [l.origin, l.destination]))];
+const totalKm = legs.reduce((sum, l) => sum + (l.km ?? 0), 0);
+const hub = airport(service.hub);
+const first = legs[0];
+const last = legs[legs.length - 1];
+---
+
+<Base
+  title={`${service.emblem} — ${service.service} service`}
+  description={`The ${service.service} service: ${legs.length} legs from the ${service.hub} hub, with flight numbers, block times and the aircraft that fly the rotation.`}
+  path={`/routes-schedules/${service.id}/`}
+  crumbs={[
+    { label: "Home", href: "/" },
+    { label: "Routes & schedules", href: "/routes-schedules/" },
+  ]}
+>
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Service</p>
+        <h1>{service.emblem} <span class="muted">— {service.service}</span></h1>
+        <p class="muted" style="max-width: 62ch; margin-block-start: var(--s-4)">
+          {legs.length} legs out of {hub ? `${hub.city} (${service.hub})` : service.hub},
+          calling at {called.length} stations.
+          {first && last && <> The rotation runs {stationLabel(first.origin)} → {stationLabel(last.destination)}.</>}
+        </p>
+      </div>
+
+      <!-- Headline figures, all source-backed -->
+      <dl class="cards" style="gap: var(--s-3)">
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">Hub</dt>
+          <dd style="margin:0">
+            <span class="code code--lg">{service.hub}</span>
+            <span class="text-sm muted" style="display:block">
+              {hub?.name ?? "Station details unavailable"}
+            </span>
+          </dd>
+        </div>
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">Legs</dt>
+          <dd style="margin:0">
+            <span class="code code--lg">{legs.length}</span>
+            <span class="text-sm muted" style="display:block">
+              {called.length} stations served
+            </span>
+          </dd>
+        </div>
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">Rotation distance</dt>
+          <dd style="margin:0">
+            <span class="code code--lg">
+              {totalKm > 0 ? `${Math.round(totalKm).toLocaleString("en")} km` : "—"}
+            </span>
+            <span class="text-sm muted" style="display:block">Sum of all published legs</span>
+          </dd>
+        </div>
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">Rotation</dt>
+          <dd style="margin:0">
+            <span style="font-weight:640">{frequency(service.service)}</span>
+            <span class="text-sm muted" style="display:block">
+              As published; see the note on the schedules page
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      <DepartureBoard
+        rows={rows}
+        title={`${service.service} — scheduled departures`}
+        meta={`Published rotation · tariffs of ${tariffDate}`}
+        caption={`Every leg of the ${service.service} service, for each aircraft that flies it: flight number, origin and destination, scheduled local departure and arrival, block time and day of the rotation cycle.`}
+      />
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>Rotation</h2>
+      <p class="muted">
+        The leg sequence, flown in this order. Ground time is the turnaround at the arrival
+        station before the next departure.
+      </p>
+      <ul class="dirlist">
+        {
+          legs.map((l) => (
+            <li class="dirrow">
+              <span class="dirrow__code">{l.flightNumber}</span>
+              <span class="dirrow__name">
+                <a href={href(`/network/${l.destination.toLowerCase()}/`)}>
+                  {stationLabel(l.origin)} → {stationLabel(l.destination)}
+                </a>
+              </span>
+              <p class="dirrow__meta">
+                Leg {l.seq} · {l.km != null ? `${Math.round(l.km).toLocaleString("en")} km` : "distance unavailable"}
+                {" · "}{blockTime(l.flightSeconds) ?? "block time unavailable"}
+                {" · "}{l.bound.toLowerCase()}
+              </p>
+              <span class="dirrow__tail">
+                {groundTime(l.groundSeconds) ? `${groundTime(l.groundSeconds)} ground` : "—"}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>Aircraft on this service</h2>
+      {
+        rotations.length === 0 ? (
+          <p class="muted">Rotation unavailable.</p>
+        ) : (
+          <ul class="dirlist">
+            {rotations.map((r) => (
+              <li class="dirrow">
+                <span class="dirrow__code">{r.tail}</span>
+                <span class="dirrow__name">
+                  <a href={href("/fleet/")}>{r.aircraft}</a>
+                </span>
+                <p class="dirrow__meta">
+                  {r.model}
+                  {r.services.length > 1 && <> · also flies {r.services.filter((s) => s !== service.service).join(", ")}</>}
+                </p>
+                <span class="dirrow__tail">
+                  {r.cycleDays != null ? `${r.cycleDays}-day cycle` : "cycle unavailable"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>Map</h2>
+      <NetworkMap service={service.service} highlight={[service.hub]} />
+      <p class="text-sm muted">
+        The {service.service} legs only, hub highlighted. The same legs are listed above.
+      </p>
+      <p>
+        <a class="btn btn--primary" href={TOOLS.quote.url}>Rate a shipment on this service</a>
+      </p>
+    </div>
+  </section>
+</Base>

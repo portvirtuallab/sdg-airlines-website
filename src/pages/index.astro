@@ -1,0 +1,167 @@
+---
+import Base from "../layouts/Base.astro";
+import OpsBar from "../components/OpsBar.astro";
+import DepartureBoard from "../components/DepartureBoard.astro";
+import NetworkMap from "../components/NetworkMap.astro";
+import { SITE, TOOLS, href } from "../lib/site";
+import { AIRPORTS, SERVICES, LEGS, LANES, PROVENANCE, boardRows } from "../lib/network";
+
+/** One representative departure per service — the whole board is a click away. */
+const preview = SERVICES.map(
+  (s) => boardRows(s.service).find((r) => r.leg.seq === 1)
+).filter((r): r is NonNullable<typeof r> => r != null);
+
+const tariffDate = PROVENANCE.generatedAt.slice(0, 10);
+
+const directories = [
+  {
+    title: "Routes & schedules",
+    href: "/routes-schedules/",
+    body: `${SERVICES.length} services and ${LEGS.length} legs, with flight numbers, block times and the rotation each one belongs to.`,
+  },
+  {
+    title: "Network",
+    href: "/network/",
+    body: `${AIRPORTS.length} stations with ICAO codes, local time offsets and the services that call there.`,
+  },
+  {
+    title: "Fleet",
+    href: "/fleet/",
+    body: "The simulated aircraft, their rotations and the ULDs each type accepts.",
+  },
+  {
+    title: "Cargo services",
+    href: "/cargo-services/",
+    body: "General cargo, temperature controlled, dangerous goods and perishables — acceptance rules and cut-offs.",
+  },
+];
+---
+
+<Base
+  title="SDG Airlines — plan an air cargo shipment"
+  bareTitle={true}
+  description={SITE.description}
+  path="/"
+>
+  <section class="hero">
+    <div class="shell shell--wide hero__grid">
+      <div>
+        <p class="eyebrow">Port Virtual Lab · Air cargo division</p>
+        <h1>Plan an air cargo shipment</h1>
+        <p class="hero__lede">
+          Check routes and schedules, calculate a simulated rate and get the documents you
+          need for your PVL case.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={TOOLS.quote.url}>Get a simulated quote</a>
+          <a class="btn btn--secondary" href={href("/routes-schedules/")}>
+            Routes &amp; schedules
+          </a>
+        </div>
+
+        <div class="sim-notice" style="margin-block-start: var(--s-6)">
+          <span class="sim-notice__tag">Simulation</span>
+          <p>
+            SDG Airlines is a Port Virtual Lab training simulation for air cargo operations,
+            run by {SITE.operator}. It is not a real airline — nothing booked here moves any
+            cargo.
+          </p>
+        </div>
+      </div>
+
+      <div>
+        {/* Original schematic built from verified station coordinates.
+            Editorial photography is pending a rights check — AUDIT.md, Q7. */}
+        <NetworkMap />
+        <p class="text-xs faint" style="margin-block-start: var(--s-3)">
+          Simulated network · {AIRPORTS.length} stations · {SERVICES.length} services ·
+          {" "}{LANES.length} published lanes. Every station is listed on the
+          {" "}<a href={href("/network/")}>network page</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="shell shell--wide">
+    <OpsBar />
+  </div>
+
+  <section class="section">
+    <div class="shell shell--wide">
+      <DepartureBoard
+        rows={preview}
+        title="Schedule preview"
+        meta={`Published rotation · tariffs of ${tariffDate}`}
+        showAircraft={true}
+        caption="One departure from each service, showing flight number, route, scheduled local departure and arrival, block time and the day of the rotation cycle."
+      />
+      <p style="margin-block-start: var(--s-4)">
+        <a class="btn btn--secondary" href={href("/routes-schedules/")}>
+          See all {LEGS.length} legs
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide">
+      <h2>Directories</h2>
+      <p class="muted" style="margin-block-end: var(--s-5)">
+        The operational data behind the simulation, sourced from the cargo rating desk.
+      </p>
+      <ul class="cards">
+        {
+          directories.map((d) => (
+            <li class="card">
+              <h3><a href={href(d.href)}>{d.title}</a></h3>
+              <p>{d.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide">
+      <h2>Working through a case</h2>
+      <p class="muted" style="margin-block-end: var(--s-5)">
+        The order most PVL air export exercises follow.
+      </p>
+      <ol class="cards" style="counter-reset: step">
+        <li class="card">
+          <p class="eyebrow">Step 1</p>
+          <h3><a href={href("/routes-schedules/")}>Find the routing</a></h3>
+          <p>
+            Identify the origin and destination stations, the service that connects them and
+            the block time.
+          </p>
+        </li>
+        <li class="card">
+          <p class="eyebrow">Step 2</p>
+          <h3><a href={href("/quote/")}>Rate the shipment</a></h3>
+          <p>
+            Work out the chargeable weight and get the rate line, surcharges and destination
+            charges from the rating desk.
+          </p>
+        </li>
+        <li class="card">
+          <p class="eyebrow">Step 3</p>
+          <h3><a href={href("/master-awb/")}>Get the MAWB number</a></h3>
+          <p>
+            Request the Master Air Waybill number in the authorised Port Virtual Lab
+            workflow, then carry it into your case documents.
+          </p>
+        </li>
+        <li class="card">
+          <p class="eyebrow">Reference</p>
+          <h3><a href={href("/resources/")}>Resources</a></h3>
+          <p>
+            Air waybill and Incoterms downloads, ULD specifications, the invoice breakdown
+            and the air cargo glossary.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+</Base>

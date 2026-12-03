@@ -1,0 +1,58 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import { href, TOOLS } from "../../lib/site";
+
+const entries = (await getCollection("cargoServices")).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<Base
+  title="Cargo services"
+  description="The four cargo types SDG Airlines carries in the simulation — general cargo, temperature controlled, dangerous goods and perishables — with acceptance rules, cut-offs and the rating type each one uses."
+  path="/cargo-services/"
+>
+  <section class="section">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Products</p>
+        <h1>Cargo services</h1>
+        <p class="muted" style="max-width: 62ch; margin-block-start: var(--s-4)">
+          What you choose here decides the terminal handling rate, the storage rate and the
+          free-day allowance on your quotation. Pick the type that matches the consignment in
+          your case.
+        </p>
+      </div>
+
+      <ul class="dirlist">
+        {
+          entries.map((e) => (
+            <li class="dirrow">
+              <span class="dirrow__code">{e.data.quoterType ?? "—"}</span>
+              <span class="dirrow__name">
+                <a href={href(`/cargo-services/${e.id}/`)}>{e.data.title}</a>
+              </span>
+              <p class="dirrow__meta">{e.data.description}</p>
+              <span class="dirrow__tail">{e.data.specs.length} specs</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">Note</span>
+        <p>
+          Valuable cargo (<span class="code">VAL</span>) is also rateable in the quotation tool.
+          It uses general terminal handling and general storage, and is held in the strong room
+          described under <a href={href("/resources/ground-equipment/")}>ground handling
+          equipment</a>. It has no separate page because the legacy site published none.
+        </p>
+      </div>
+
+      <p>
+        <a class="btn btn--primary" href={TOOLS.quote.url}>Get a simulated quote</a>
+      </p>
+    </div>
+  </section>
+</Base>

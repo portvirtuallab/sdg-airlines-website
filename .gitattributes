@@ -1,0 +1,16 @@
+# Normalise line endings. Authored on Windows, built on a Linux CI runner —
+# without this the repository stores CRLF and diffs become noise.
+* text=auto eol=lf
+
+# Binary: never normalise, never diff as text.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Generated — collapse in pull-request diffs rather than reviewing them line by line.
+package-lock.json linguist-generated=true -diff
+src/data/network.json linguist-generated=true

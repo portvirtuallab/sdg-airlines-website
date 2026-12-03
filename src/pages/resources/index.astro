@@ -1,0 +1,131 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import { href, TOOLS } from "../../lib/site";
+
+const entries = (await getCollection("resources")).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+/** Tools live outside this repository but belong in the same index. */
+const toolEntries = [
+  { title: TOOLS.glossary.label, description: TOOLS.glossary.description, url: TOOLS.glossary.url, kind: "tool" },
+  { title: TOOLS.desk.label, description: TOOLS.desk.description, url: TOOLS.desk.url, kind: "tool" },
+];
+
+const kindLabel: Record<string, string> = {
+  download: "Download",
+  reference: "Reference",
+  specification: "Specification",
+  tool: "Tool",
+};
+---
+
+<Base
+  title="Resources"
+  description="Air waybill and Incoterms downloads, ULD specifications, the air cargo invoice breakdown, ground handling equipment and the air cargo glossary — everything a Port Virtual Lab air cargo exercise refers to."
+  path="/resources/"
+>
+  <section class="section">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Reference</p>
+        <h1>Resources</h1>
+        <p class="muted" style="max-width: 62ch; margin-block-start: var(--s-4)">
+          Everything an air cargo exercise refers to: the documents you fill in, the
+          specifications you look up, and the glossary that explains what the rating desk puts
+          on screen.
+        </p>
+      </div>
+
+      <form class="filters" id="res-filters" role="search" aria-label="Filter resources">
+        <div class="field">
+          <label for="r-q">Search resources</label>
+          <input type="search" id="r-q" placeholder="Title or keyword" autocomplete="off" />
+        </div>
+        <button type="button" class="btn btn--secondary" id="r-reset">Clear</button>
+      </form>
+
+      <p class="resultcount" id="r-count" role="status" aria-live="polite"></p>
+
+      <ul class="dirlist" id="res-list">
+        {
+          entries.map((e) => (
+            <li class="dirrow" data-search={`${e.data.title} ${e.data.description} ${e.data.kind}`.toLowerCase()}>
+              <span class="dirrow__code">{kindLabel[e.data.kind] ?? e.data.kind}</span>
+              <span class="dirrow__name">
+                <a href={href(`/resources/${e.id}/`)}>{e.data.title}</a>
+              </span>
+              <p class="dirrow__meta">{e.data.description}</p>
+              <span class="dirrow__tail">
+                {e.data.downloads.length > 0 ? `${e.data.downloads.length} files` : "On this site"}
+              </span>
+            </li>
+          ))
+        }
+        {
+          toolEntries.map((t) => (
+            <li class="dirrow" data-search={`${t.title} ${t.description} tool`.toLowerCase()}>
+              <span class="dirrow__code">Tool</span>
+              <span class="dirrow__name"><a href={t.url}>{t.title}</a></span>
+              <p class="dirrow__meta">{t.description}</p>
+              <span class="dirrow__tail">Rating desk</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="emptystate" id="r-empty" hidden>
+        <p>No resources match that search. Clear it, or try a broader word.</p>
+        <p style="margin-block-start: var(--s-4)">
+          <button type="button" class="btn btn--secondary" id="r-reset-2">Clear search</button>
+        </p>
+      </div>
+
+      <p class="text-sm muted">
+        Looking for a station, a service or a flight number?
+        {" "}<a href={href("/search/")}>Search the whole site</a>.
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById("res-filters");
+      var list = document.getElementById("res-list");
+      var count = document.getElementById("r-count");
+      var empty = document.getElementById("r-empty");
+      if (!form || !list || !count || !empty) return;
+      var rows = Array.prototype.slice.call(list.children);
+      var total = rows.length;
+      var q = document.getElementById("r-q");
+
+      function apply(write) {
+        var qv = q.value.trim().toLowerCase();
+        var shown = 0;
+        rows.forEach(function (r) {
+          var ok = !qv || r.dataset.search.indexOf(qv) !== -1;
+          r.hidden = !ok;
+          if (ok) shown++;
+        });
+        count.innerHTML = "Showing <strong>" + shown + "</strong> of " + total + " resources";
+        empty.hidden = shown !== 0;
+        list.hidden = shown === 0;
+        if (write) {
+          history.replaceState(null, "", qv ? "?q=" + encodeURIComponent(q.value.trim()) : location.pathname);
+        }
+      }
+      form.addEventListener("input", function () { apply(true); });
+      form.addEventListener("submit", function (e) { e.preventDefault(); });
+      function reset() { q.value = ""; apply(true); q.focus(); }
+      document.getElementById("r-reset").addEventListener("click", reset);
+      document.getElementById("r-reset-2").addEventListener("click", reset);
+      window.addEventListener("popstate", function () {
+        q.value = new URLSearchParams(location.search).get("q") || "";
+        apply(false);
+      });
+      q.value = new URLSearchParams(location.search).get("q") || "";
+      apply(false);
+    })();
+  </script>
+</Base>

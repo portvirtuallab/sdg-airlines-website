@@ -1,0 +1,102 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href, TOOLS } from "../../lib/site";
+import { AIRPORTS } from "../../lib/network";
+
+const needed = [
+  { label: "Airport of arrival", note: "One station only. There is no origin in this flow." },
+  { label: "Chargeable weight (kg)", note: "Already worked out — this tool does not derive it." },
+  { label: "Number of pieces", note: "Drives parts of the handling and documentation charges." },
+  { label: "Nature of goods", note: "Sets the cargo type, which selects the handling and storage rates." },
+  { label: "Currency", note: "Euro or US dollar." },
+  { label: "Handling and customs clearance", note: "Whether each is required." },
+  { label: "Days in the destination warehouse", note: "Storage is tiered, with free days by cargo type." },
+  { label: "Your name, email and PIN", note: "Your institution's code, issued by your trainer." },
+];
+---
+
+<Base
+  title="Arrival charges"
+  description="The destination-only flow: what the consignee pays at the arrival station before the cargo leaves the warehouse — security, customs, truck loading, terminal handling, storage and import documentation."
+  path="/arrival-charges/"
+  crumbs={[{ label: "Home", href: "/" }]}
+>
+  <section class="section--tight">
+    <div class="shell shell--wide hero__grid" style="align-items:start">
+      <div>
+        <p class="eyebrow">Destination station only</p>
+        <h1>Arrival charges</h1>
+        <p class="hero__lede">
+          Everything the consignee pays at the arrival station before the cargo leaves the
+          warehouse. No origin, no air freight, no routing — just the destination side.
+        </p>
+
+        <div class="sim-notice" style="margin-block-end: var(--s-5)">
+          <span class="sim-notice__tag">Which one</span>
+          <p>
+            This is <strong>not</strong> the rate quotation. If you need the air freight rate
+            from an origin, use
+            {" "}<a href={href("/quote/")}>Get a simulated quote</a> instead — it already
+            includes the destination charges below. Use this page when your case gives you a
+            consignment that has already arrived.
+          </p>
+        </div>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={TOOLS.arrival.url}>Open the arrival charges tool</a>
+          <a class="btn btn--secondary" href={TOOLS.glossary.url}>Air cargo glossary</a>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="board__head">
+          <h2 class="board__title">Before you start</h2>
+          <p class="board__meta">8 inputs</p>
+        </div>
+        <div class="scroller">
+          <table>
+            <caption class="visually-hidden">
+              What the arrival charges tool asks for, and what each input is used for
+            </caption>
+            <tbody>
+              {
+                needed.map((n) => (
+                  <tr>
+                    <th scope="row" style="position:static; white-space:normal">{n.label}</th>
+                    <td class="muted" style="white-space:normal">{n.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--prose prose">
+      <h2>What it calculates</h2>
+      <ul>
+        <li><strong>Security</strong> — a minimum charge and a rate.</li>
+        <li><strong>Customs clearance</strong> — a minimum charge and a rate, where clearance is required.</li>
+        <li><strong>Truck loading</strong> — different for bulk and for ULD consignments, with a fee per Master Air Waybill.</li>
+        <li><strong>Terminal handling</strong> — rated by cargo type: general, dangerous goods, or pharma, which also covers perishables.</li>
+        <li><strong>Storage</strong> — tiered. Each cargo type has its own free days, a rate for days 1 to 20, and a higher rate from day 21. Storage is charged per 100 kg.</li>
+        <li><strong>Import documentation</strong> — a minimum charge and a fee.</li>
+      </ul>
+      <p>
+        Charges differ by station. All {AIRPORTS.length} stations publish their own
+        schedule of charges, so the same consignment arriving at two different stations will not
+        cost the same. Each
+        {" "}<a href={href("/network/")}>station page</a> links straight into this tool.
+      </p>
+
+      <h2>Keep your PIN private</h2>
+      <p>
+        Enter your name, email and PIN only in the tool. Never put a PIN in a URL, a shared
+        document or a message.
+      </p>
+    </div>
+  </section>
+</Base>

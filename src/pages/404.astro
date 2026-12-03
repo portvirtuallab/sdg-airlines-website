@@ -1,0 +1,61 @@
+---
+import Base from "../layouts/Base.astro";
+import { href, TOOLS, EXTERNAL } from "../lib/site";
+---
+
+<Base
+  title="Page not found"
+  description="That page does not exist on the SDG Airlines site. Here is where to find routes and schedules, the network, the rating tools and the Master AWB generator."
+  path="/404/"
+>
+  <section class="section">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">404</p>
+        <h1>That page is not here</h1>
+        <p class="hero__lede">
+          It may have moved when this site replaced the old Google Sites publication. The
+          destinations below cover everything the old site did.
+        </p>
+      </div>
+
+      <ul class="cards">
+        <li class="card">
+          <h3><a href={href("/routes-schedules/")}>Routes &amp; schedules</a></h3>
+          <p>Services, legs, flight numbers and times. Replaces the old Routes &amp; Schedules and Booking &amp; schedules pages.</p>
+        </li>
+        <li class="card">
+          <h3><a href={href("/network/")}>Network</a></h3>
+          <p>Every station, with the services that call there. Replaces Locations.</p>
+        </li>
+        <li class="card">
+          <h3><a href={href("/cargo-services/")}>Cargo services</a></h3>
+          <p>General cargo, temperature controlled, dangerous goods and perishables. Replaces Product Offer.</p>
+        </li>
+        <li class="card">
+          <h3><a href={href("/resources/")}>Resources</a></h3>
+          <p>Downloads, ULD specifications and the invoice breakdown. Replaces Resources and DLC.</p>
+        </li>
+        <li class="card">
+          <h3><a href={TOOLS.quote.url}>Get a simulated quote</a></h3>
+          <p>The rate quotation tool. Replaces Quotations and Request a Quote.</p>
+        </li>
+        <li class="card">
+          <h3><a href={href("/master-awb/")}>Get a Master AWB number</a></h3>
+          <p>The authorised generator, unchanged and still on Google Sites.</p>
+        </li>
+      </ul>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">Search</span>
+        <p>
+          Looking for a specific airport, flight or term?
+          {" "}<a href={href("/search/")}>Search the site</a> by IATA code, city, flight number
+          or title. The previous website is still online at
+          {" "}<a href={EXTERNAL.legacySite}>sites.google.com/playpcs.com/sdg-airlines</a> if you
+          need to compare.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

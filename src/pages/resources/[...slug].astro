@@ -1,0 +1,74 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+import { href } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("resources");
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const hasUnverified = entry.data.downloads.some((d) => d.accessUnverified);
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.description}
+  path={`/resources/${entry.id}/`}
+  crumbs={[{ label: "Home", href: "/" }, { label: "Resources", href: "/resources/" }]}
+>
+  <section class="section--tight">
+    <div class="shell shell--prose stack-5">
+      <div>
+        <p class="eyebrow">Resource</p>
+        <h1>{entry.data.title}</h1>
+        <p class="hero__lede">{entry.data.description}</p>
+      </div>
+
+      {
+        entry.data.downloads.length > 0 && (
+          <div class="stack-3">
+            <h2 style="font-size: var(--t-xl)">Files</h2>
+            <ul class="dirlist">
+              {entry.data.downloads.map((d) => (
+                <li class="dirrow">
+                  <span class="dirrow__code">{d.format}</span>
+                  <span class="dirrow__name"><a href={d.url}>{d.label}</a></span>
+                  <p class="dirrow__meta">{d.detail ?? ""}</p>
+                  <span class="dirrow__tail">
+                    {d.accessUnverified ? "Access unverified" : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {hasUnverified && (
+              <div class="sim-notice">
+                <span class="sim-notice__tag">Check</span>
+                <p>
+                  These files are hosted on Google Drive by the course owner. Their sharing
+                  settings could not be verified from here, so if one asks you to request
+                  access, tell your trainer rather than requesting it.
+                </p>
+              </div>
+            )}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--prose prose">
+      <Content />
+      <hr />
+      <p class="text-xs faint">
+        Source: {entry.data.source === "original" ? "written for this site" : entry.data.source}
+        {" · "}status {entry.data.status} · reviewed
+        {" "}{entry.data.reviewed.toISOString().slice(0, 10)}
+      </p>
+      <p><a href={href("/resources/")}>← All resources</a></p>
+    </div>
+  </section>
+</Base>

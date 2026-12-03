@@ -1,0 +1,59 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+import { href } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("about");
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const all = (await getCollection("about")).sort((a, b) => a.data.order - b.data.order);
+const index = all.findIndex((e) => e.id === entry.id);
+const prev = index > 0 ? all[index - 1] : undefined;
+const next = index < all.length - 1 ? all[index + 1] : undefined;
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.description}
+  path={`/about/${entry.id}/`}
+  crumbs={[{ label: "Home", href: "/" }, { label: "About", href: "/about/" }]}
+>
+  <section class="section--tight">
+    <div class="shell shell--prose stack-4">
+      <p class="eyebrow">About SDG Airlines</p>
+      <h1>{entry.data.title}</h1>
+      <p class="hero__lede">{entry.data.description}</p>
+      {
+        entry.data.status === "unverified" && (
+          <div class="sim-notice">
+            <span class="sim-notice__tag">Incomplete</span>
+            <p>
+              This page has an unresolved content question and is not finished. See the note at
+              the end.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--prose prose">
+      <Content />
+      <hr />
+      <p class="text-xs faint">
+        Source: {entry.data.source === "original" ? "written for this site" : entry.data.source}
+        {" · "}status {entry.data.status} · reviewed
+        {" "}{entry.data.reviewed.toISOString().slice(0, 10)}
+      </p>
+      <nav class="flow-row" aria-label="More about SDG Airlines">
+        {prev && <a class="btn btn--secondary btn--sm" href={href(`/about/${prev.id}/`)}>← {prev.data.title}</a>}
+        {next && <a class="btn btn--secondary btn--sm" href={href(`/about/${next.id}/`)}>{next.data.title} →</a>}
+      </nav>
+    </div>
+  </section>
+</Base>

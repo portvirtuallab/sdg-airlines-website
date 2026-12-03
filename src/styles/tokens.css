@@ -1,0 +1,169 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   SDG AIRLINES — DESIGN TOKENS
+   The single source for colour, type, space, radius, focus and elevation.
+   Nothing below this file should hard-code a colour or a pixel size.
+
+   Direction: an air cargo operations desk. Warm off-white paper for
+   editorial surfaces, graphite ink, one signal accent, and a restrained
+   dark surface reserved for operational data — the departure board.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@layer tokens {
+  :root {
+    /* ── Palette ──────────────────────────────────────────────────────
+       Contrast measured against the surface each token is used on.
+       Figures are WCAG 2.x contrast ratios.                            */
+
+    /* Paper */
+    --c-paper:          #faf8f5;  /* page background, warm off-white     */
+    --c-surface:        #ffffff;  /* cards, tables                       */
+    --c-surface-sunk:   #f2efea;  /* wells, table stripes                */
+
+    /* Ink */
+    --c-ink:            #15181d;  /* 16.9:1 on paper                     */
+    --c-ink-muted:      #53585f;  /*  7.6:1 on paper                     */
+    /* Must clear 4.5:1 on the SUNK surface too, which the footer uses at
+       12px — #6d737b only reached 4.17:1 there. Measured: 5.22 paper,
+       5.54 white, 4.83 sunk.                                            */
+    --c-ink-faint:      #64696f;
+
+    /* Signal accent — the only saturated colour on light surfaces.
+       Chosen to sit beside the gold service emblems without competing. */
+    --c-signal:         #a8431a;  /*  6.1:1 on paper, 6.5:1 on white     */
+    --c-signal-strong:  #8a3715;  /*  8.2:1 on paper — hover/active      */
+    --c-signal-wash:    #fbeee8;  /* tinted background, never text       */
+
+    /* Operational dark surface — the departure board */
+    --c-board:          #14171c;
+    --c-board-raised:   #1d222a;
+    --c-board-line:     #2e343e;
+    --c-board-ink:      #e9ecf1;  /* 14.8:1 on board                     */
+    --c-board-muted:    #99a1ae;  /*  6.3:1 on board                     */
+    --c-board-signal:   #ff9d5c;  /*  8.1:1 on board — accessible accent */
+
+    /* Rules and edges */
+    --c-line:           #e0dbd3;
+    --c-line-strong:    #c6bfb4;
+
+    /* State */
+    --c-ok:             #1d6b43;  /* 5.3:1 on paper */
+    --c-warn:           #8a5a00;  /* 5.2:1 on paper */
+
+    /* ── Type ────────────────────────────────────────────────────────
+       Two roles: a grotesque for everything, a monospace for codes and
+       times. Both are system stacks — nothing is fetched over the
+       network, so there is no font flash and no third-party request.
+       Deliberately NOT Inter or JetBrains Mono: SDG Lines, the sibling
+       product, is built on both, and these two sites must not read as the
+       same template. The platform grotesque is also a different shape from
+       Inter — wider, more humanist on Windows — which is the point.        */
+    --font-sans:
+      system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system,
+      "Helvetica Neue", Arial, sans-serif;
+    --font-mono:
+      ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas,
+      "Liberation Mono", Menlo, monospace;
+
+    /* Fluid scale — clamp(min, preferred, max), 360px → 1280px viewport */
+    --t-xs:    clamp(0.75rem,  0.72rem + 0.13vw,  0.8125rem);
+    --t-sm:    clamp(0.8125rem, 0.78rem + 0.17vw, 0.875rem);
+    --t-base:  clamp(0.9375rem, 0.90rem + 0.22vw, 1.0625rem);
+    --t-lg:    clamp(1.0625rem, 1.00rem + 0.33vw, 1.25rem);
+    --t-xl:    clamp(1.25rem,  1.12rem + 0.65vw,  1.625rem);
+    --t-2xl:   clamp(1.5rem,   1.28rem + 1.09vw,  2.25rem);
+    --t-3xl:   clamp(1.875rem, 1.48rem + 1.96vw,  3.25rem);
+    --t-4xl:   clamp(2.25rem,  1.63rem + 3.04vw,  4.25rem);
+
+    --lh-tight:   1.08;
+    --lh-heading: 1.18;
+    --lh-body:    1.62;
+
+    --tr-tight: -0.022em;  /* large headings */
+    --tr-code:   0.06em;   /* IATA codes, small caps labels */
+
+    /* ── Space — a 4px rhythm, fluid at the top end ─────────────────── */
+    --s-1:  0.25rem;
+    --s-2:  0.5rem;
+    --s-3:  0.75rem;
+    --s-4:  1rem;
+    --s-5:  1.5rem;
+    --s-6:  2rem;
+    --s-7:  clamp(2.5rem, 2.1rem + 1.8vw, 3.5rem);
+    --s-8:  clamp(3.5rem, 2.8rem + 3.0vw, 5.5rem);
+    --s-9:  clamp(4.5rem, 3.4rem + 4.6vw, 7.5rem);
+
+    /* ── Layout ─────────────────────────────────────────────────────── */
+    --measure:     68ch;    /* readable prose width */
+    --w-content:   1180px;
+    --w-wide:      1420px;
+    --gutter:      clamp(1rem, 0.6rem + 1.8vw, 2.5rem);
+    --header-h:    4rem;
+
+    /* ── Radius ─────────────────────────────────────────────────────── */
+    --r-sm: 3px;
+    --r-md: 6px;
+    --r-lg: 10px;
+    --r-pill: 999px;
+
+    /* ── Elevation — restrained; rules carry most of the structure ──── */
+    --e-1: 0 1px 2px rgb(21 24 29 / 0.05);
+    --e-2: 0 2px 4px rgb(21 24 29 / 0.06), 0 8px 20px rgb(21 24 29 / 0.05);
+    --e-3: 0 4px 10px rgb(21 24 29 / 0.08), 0 20px 48px rgb(21 24 29 / 0.09);
+
+    /* ── Focus — one ring everywhere, never removed ─────────────────── */
+    --focus-w: 3px;
+    --focus-offset: 2px;
+    --focus-c: var(--c-signal);
+    --focus-c-on-dark: var(--c-board-signal);
+
+    /* ── Motion ─────────────────────────────────────────────────────── */
+    --dur-fast: 110ms;
+    --dur: 180ms;
+    --ease: cubic-bezier(0.2, 0, 0.1, 1);
+
+    /* Minimum touch target (WCAG 2.2 Target Size, 2.5.8) */
+    --tap: 24px;
+    --tap-comfort: 44px;
+  }
+
+  /* Dark mode. The editorial surfaces adopt the board palette, so the
+     departure board and the page share one language instead of two.    */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --c-paper:        #101216;
+      --c-surface:      #171b21;
+      --c-surface-sunk: #1d222a;
+      --c-ink:          #eceff4;
+      --c-ink-muted:    #a7aeba;
+      --c-ink-faint:    #8b93a0;
+      --c-signal:       #ff9d5c;
+      --c-signal-strong:#ffb787;
+      --c-signal-wash:  #2a1c14;
+      --c-line:         #272d36;
+      --c-line-strong:  #39414d;
+      --c-ok:           #5bbd89;
+      --c-warn:         #d2a042;
+      --focus-c:        var(--c-board-signal);
+      --e-1: 0 1px 2px rgb(0 0 0 / 0.4);
+      --e-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 8px 20px rgb(0 0 0 / 0.35);
+      --e-3: 0 4px 10px rgb(0 0 0 / 0.45), 0 20px 48px rgb(0 0 0 / 0.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --c-paper:        #101216;
+    --c-surface:      #171b21;
+    --c-surface-sunk: #1d222a;
+    --c-ink:          #eceff4;
+    --c-ink-muted:    #a7aeba;
+    --c-ink-faint:    #8b93a0;
+    --c-signal:       #ff9d5c;
+    --c-signal-strong:#ffb787;
+    --c-signal-wash:  #2a1c14;
+    --c-line:         #272d36;
+    --c-line-strong:  #39414d;
+    --c-ok:           #5bbd89;
+    --c-warn:         #d2a042;
+    --focus-c:        var(--c-board-signal);
+  }
+}

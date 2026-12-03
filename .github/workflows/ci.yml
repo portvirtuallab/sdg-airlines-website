@@ -1,0 +1,52 @@
+name: CI
+
+# Pull-request checks. No deployment happens here — see deploy.yml.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Install, type-check, build, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Clean install from the lockfile — never a resolved-at-CI-time tree.
+      - name: Install
+        run: npm ci
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+        env:
+          SITE_URL: https://portvirtuallab.github.io
+          BASE_PATH: /sdg-airlines-website/
+
+      # The build-output tests are the ones that catch base-path and link
+      # breakage, so they must run against a real production build.
+      - name: Test
+        run: npm test
+
+      - name: Upload build for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist/
+          retention-days: 7

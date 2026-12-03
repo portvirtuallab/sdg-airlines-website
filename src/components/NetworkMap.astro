@@ -1,0 +1,96 @@
+---
+import { AIRPORTS, LEGS, SERVICES, isHub } from "../lib/network";
+
+/**
+ * Schematic network map, drawn at build time from the verified station
+ * coordinates. No tiles, no map library, no network request — so there is
+ * nothing to fail to load and nothing to defer.
+ *
+ * The map is supplementary. Every station and every leg it shows is also
+ * rendered as a keyboard-accessible list on the same page, and the page is
+ * fully usable with the map ignored or unrendered.
+ */
+interface Props {
+  /** Limit to one service's legs; omit for the whole network. */
+  service?: string;
+  /** Codes to emphasise, e.g. the station being viewed. */
+  highlight?: string[];
+}
+const { service, highlight = [] } = Astro.props;
+
+const legs = service ? LEGS.filter((l) => l.service === service) : LEGS;
+const shownCodes = new Set<string>(
+  service ? legs.flatMap((l) => [l.origin, l.destination]) : AIRPORTS.map((a) => a.code)
+);
+const stations = AIRPORTS.filter((a) => shownCodes.has(a.code));
+
+// Equirectangular projection fitted to the stations actually shown, with a
+// gentle latitude stretch so Europe does not collapse into a band.
+const W = 1000;
+const H = 520;
+const PAD = 46;
+
+const lats = stations.map((s) => s.lat);
+const lons = stations.map((s) => s.lon);
+const minLat = Math.min(...lats);
+const maxLat = Math.max(...lats);
+const minLon = Math.min(...lons);
+const maxLon = Math.max(...lons);
+
+const spanLon = Math.max(maxLon - minLon, 0.0001);
+const spanLat = Math.max(maxLat - minLat, 0.0001);
+
+const x = (lon: number) => PAD + ((lon - minLon) / spanLon) * (W - PAD * 2);
+const y = (lat: number) => H - PAD - ((lat - minLat) / spanLat) * (H - PAD * 2);
+
+const pos = new Map(stations.map((s) => [s.code, { x: x(s.lon), y: y(s.lat) }]));
+
+/** Unique legs as drawn lines; a pair flown both ways is drawn once. */
+const seen = new Set<string>();
+const lines = legs.flatMap((l) => {
+  const a = pos.get(l.origin);
+  const b = pos.get(l.destination);
+  if (!a || !b) return [];
+  const key = [l.origin, l.destination].sort().join("-");
+  if (seen.has(key)) return [];
+  seen.add(key);
+  // A slight arc reads as a flight path and separates overlapping pairs.
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2 - Math.hypot(b.x - a.x, b.y - a.y) * 0.12;
+  return [{ d: `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}` }];
+});
+
+const label = service
+  ? `Schematic map of the ${service} service, ${stations.length} stations.`
+  : `Schematic map of the SDG Airlines simulated network: ${stations.length} stations and ${SERVICES.length} services. The same information is listed below.`;
+---
+
+<figure class="map" style="margin:0">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+    <g>
+      {lines.map((l) => <path class="map__leg" d={l.d} />)}
+    </g>
+    <g>
+      {
+        stations.map((s) => {
+          const p = pos.get(s.code)!;
+          const hub = isHub(s.code);
+          const emphasised = highlight.includes(s.code);
+          return (
+            <>
+              <circle
+                class={`map__station${hub ? " map__station--hub" : ""}`}
+                cx={p.x}
+                cy={p.y}
+                r={emphasised ? 6 : hub ? 4.5 : 3}
+              />
+              <text class="map__label" x={p.x + 8} y={p.y + 3}>
+                {s.code}
+              </text>
+            </>
+          );
+        })
+      }
+    </g>
+  </svg>
+</figure>

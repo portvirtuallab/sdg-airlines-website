@@ -1,0 +1,709 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   SDG AIRLINES — BASE, COMPONENTS, UTILITIES
+   Layer order is declared once here so later files cannot win by accident.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@layer tokens, base, components, utilities;
+
+/* ───────────────────────────── BASE ───────────────────────────────── */
+@layer base {
+  *,
+  *::before,
+  *::after { box-sizing: border-box; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* Anchored headings clear the sticky header. */
+    scroll-padding-top: calc(var(--header-h) + var(--s-4));
+  }
+
+  body {
+    margin: 0;
+    background: var(--c-paper);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    font-size: var(--t-base);
+    line-height: var(--lh-body);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    /* No horizontal page scroll at any width. */
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    margin: 0;
+    line-height: var(--lh-heading);
+    font-weight: 660;
+    text-wrap: balance;
+  }
+  h1 { font-size: var(--t-3xl); line-height: var(--lh-tight); letter-spacing: var(--tr-tight); }
+  h2 { font-size: var(--t-2xl); letter-spacing: var(--tr-tight); }
+  h3 { font-size: var(--t-lg); }
+  h4 { font-size: var(--t-base); }
+
+  p, ul, ol, dl, figure, table { margin: 0 0 var(--s-4); }
+  p { text-wrap: pretty; }
+  :is(p, li) { max-width: var(--measure); }
+
+  a {
+    color: var(--c-signal);
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.18em;
+  }
+  a:hover { color: var(--c-signal-strong); }
+
+  /* One focus ring, everywhere, never removed. */
+  :focus-visible {
+    outline: var(--focus-w) solid var(--focus-c);
+    outline-offset: var(--focus-offset);
+    border-radius: var(--r-sm);
+  }
+
+  img, svg, video { max-width: 100%; height: auto; display: block; }
+  /* Images always declare width/height in markup; this keeps the ratio. */
+  img[width][height] { height: auto; }
+
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; font-weight: 640; }
+
+  code, kbd, samp { font-family: var(--font-mono); font-size: 0.92em; }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--c-line);
+    margin: var(--s-6) 0;
+  }
+
+  ::selection { background: var(--c-signal); color: #fff; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ────────────────────────── COMPONENTS ────────────────────────────── */
+@layer components {
+
+  /* ── Shell ──────────────────────────────────────────────────────── */
+  .shell {
+    width: min(100% - (var(--gutter) * 2), var(--w-content));
+    margin-inline: auto;
+  }
+  .shell--wide { width: min(100% - (var(--gutter) * 2), var(--w-wide)); }
+  .shell--prose { width: min(100% - (var(--gutter) * 2), 78ch); }
+
+  .section { padding-block: var(--s-8); }
+  .section--tight { padding-block: var(--s-7); }
+
+  /* ── Skip link ──────────────────────────────────────────────────── */
+  .skip {
+    position: absolute;
+    left: var(--s-3);
+    top: var(--s-3);
+    z-index: 100;
+    padding: var(--s-2) var(--s-4);
+    background: var(--c-ink);
+    color: var(--c-paper);
+    border-radius: var(--r-md);
+    font-weight: 600;
+    transform: translateY(-200%);
+    transition: transform var(--dur) var(--ease);
+  }
+  .skip:focus { transform: translateY(0); color: var(--c-paper); }
+
+  /* ── Header ─────────────────────────────────────────────────────── */
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--c-paper) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .masthead__bar {
+    min-height: var(--header-h);
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  /* Typographic brand lock-up. Replaced by the approved logo when
+     its rights are confirmed — see docs/CONTENT.md.                 */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    text-decoration: none;
+    color: var(--c-ink);
+    flex: none;
+  }
+  .brand:hover { color: var(--c-ink); }
+  .brand__mark {
+    display: grid;
+    place-items: center;
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
+    border-radius: var(--r-sm);
+    background: var(--c-ink);
+    color: var(--c-paper);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .brand__name {
+    font-size: var(--t-base);
+    font-weight: 680;
+    letter-spacing: -0.012em;
+    line-height: 1.1;
+  }
+  .brand__sub {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-ink-faint);
+    font-weight: 500;
+  }
+
+  /* Header layout.
+     Small screens: brand · compact quote button · Menu, with the link list
+     dropping to a full-width column below. Wide screens: one compact row.
+     Without JavaScript the list is simply always visible and wraps, so no
+     destination is ever unreachable.                                     */
+  .masthead__bar { flex-wrap: wrap; row-gap: var(--s-2); padding-block: var(--s-2); }
+  .brand { margin-inline-end: auto; }
+  .masthead__cta { order: 2; }
+  .navtoggle { order: 3; gap: var(--s-2); }
+  .nav { order: 4; }
+
+  .navtoggle__bars {
+    inline-size: 1rem;
+    block-size: 2px;
+    background: currentColor;
+    box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
+  }
+
+  .masthead__cta-long { display: none; }
+
+  .nav {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-1);
+    padding-block: var(--s-2) var(--s-3);
+    border-block-start: 1px solid var(--c-line);
+  }
+  :root.nav-open .nav,
+  :root.no-js .nav { display: flex; }
+  :root.no-js .nav { flex-direction: row; flex-wrap: wrap; }
+  /* `.btn` is declared after this block and would otherwise win on equal
+     specificity, so the hiding rules name both classes. */
+  :root.no-js .btn.navtoggle { display: none; }
+
+  @media (min-width: 64rem) {
+    .masthead__bar { flex-wrap: nowrap; padding-block: 0; }
+    .btn.navtoggle { display: none; }
+    .masthead__cta { order: 3; }
+    .masthead__cta-long { display: inline; }
+    .masthead__cta-short { display: none; }
+    .nav {
+      display: flex;
+      order: 2;
+      flex-basis: auto;
+      flex-direction: row;
+      align-items: center;
+      padding-block: 0;
+      border-block-start: 0;
+      margin-inline: auto var(--s-3);
+    }
+  }
+  .nav__link--util { color: var(--c-ink-faint); }
+  @media (min-width: 64rem) {
+    /* PVL.ONE is a utility destination, not a section of this site. */
+    .nav__link--util { font-size: var(--t-xs); }
+  }
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap-comfort);
+    padding-inline: var(--s-3);
+    border-radius: var(--r-md);
+    color: var(--c-ink-muted);
+    text-decoration: none;
+    font-size: var(--t-sm);
+    font-weight: 560;
+    white-space: nowrap;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .nav__link:hover { color: var(--c-ink); background: var(--c-surface-sunk); }
+  .nav__link[aria-current="page"] {
+    color: var(--c-ink);
+    box-shadow: inset 0 -2px 0 var(--c-signal);
+    border-radius: var(--r-sm);
+  }
+
+  /* ── Buttons ────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-block-size: var(--tap-comfort);
+    padding: var(--s-2) var(--s-5);
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+    font-size: var(--t-sm);
+    font-weight: 620;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--dur-fast) var(--ease),
+                border-color var(--dur-fast) var(--ease),
+                color var(--dur-fast) var(--ease);
+  }
+  .btn--primary {
+    background: var(--c-signal);
+    border-color: var(--c-signal);
+    color: #fff;
+  }
+  .btn--primary:hover {
+    background: var(--c-signal-strong);
+    border-color: var(--c-signal-strong);
+    color: #fff;
+  }
+  .btn--secondary {
+    background: var(--c-surface);
+    border-color: var(--c-line-strong);
+    color: var(--c-ink);
+  }
+  .btn--secondary:hover { background: var(--c-surface-sunk); color: var(--c-ink); }
+  .btn--ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--c-ink-muted);
+    padding-inline: var(--s-3);
+  }
+  .btn--ghost:hover { background: var(--c-surface-sunk); color: var(--c-ink); }
+  .btn--sm { min-block-size: var(--tap); padding: var(--s-1) var(--s-3); font-size: var(--t-xs); }
+
+  /* ── Eyebrow / code labels ──────────────────────────────────────── */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-ink-faint);
+    font-weight: 600;
+    margin: 0 0 var(--s-3);
+  }
+
+  /* IATA codes and flight numbers get a distinct typographic treatment
+     so they read as data, not prose.                                 */
+  .code {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: var(--tr-code);
+    font-variant-numeric: tabular-nums;
+  }
+  .code--lg { font-size: var(--t-lg); }
+
+  /* Times always use tabular numerals so columns line up. */
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* ── Simulation notice ──────────────────────────────────────────── */
+  .sim-notice {
+    display: flex;
+    gap: var(--s-3);
+    align-items: flex-start;
+    padding: var(--s-3) var(--s-4);
+    background: var(--c-signal-wash);
+    border: 1px solid color-mix(in srgb, var(--c-signal) 28%, transparent);
+    border-radius: var(--r-md);
+    font-size: var(--t-sm);
+    color: var(--c-ink);
+  }
+  .sim-notice p { margin: 0; max-width: none; }
+  .sim-notice__tag {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-signal-strong);
+    padding-block-start: 0.1em;
+  }
+
+  /* ── Hero ───────────────────────────────────────────────────────── */
+  .hero { padding-block: var(--s-8) var(--s-7); }
+  .hero__grid {
+    display: grid;
+    gap: var(--s-6);
+    align-items: center;
+  }
+  @media (min-width: 62rem) {
+    /* Asymmetric split — text leads, figure follows. */
+    .hero__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--s-7); }
+  }
+  .hero__lede {
+    font-size: var(--t-lg);
+    color: var(--c-ink-muted);
+    max-width: 46ch;
+    margin-block: var(--s-4) var(--s-5);
+  }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+  /* ── Operations bar ─────────────────────────────────────────────── */
+  /* Any dark container retargets the muted/faint utilities so text on it
+     keeps its contrast. */
+  .opsbar,
+  .board,
+  .map {
+    --muted-ink: var(--c-board-muted);
+    --faint-ink: var(--c-board-muted);
+  }
+
+  .opsbar {
+    background: var(--c-board);
+    color: var(--c-board-ink);
+    border-radius: var(--r-lg);
+    overflow: clip;
+  }
+  .opsbar__grid { display: grid; }
+  @media (min-width: 48rem) { .opsbar__grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .opstile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    color: var(--c-board-ink);
+    text-decoration: none;
+    border-block-end: 1px solid var(--c-board-line);
+    transition: background var(--dur-fast) var(--ease);
+  }
+  @media (min-width: 48rem) {
+    .opstile { border-block-end: 0; border-inline-end: 1px solid var(--c-board-line); }
+    .opstile:last-child { border-inline-end: 0; }
+  }
+  .opstile:last-child { border-block-end: 0; }
+  .opstile:hover { background: var(--c-board-raised); color: var(--c-board-ink); }
+  .opstile:focus-visible { outline-color: var(--focus-c-on-dark); outline-offset: -4px; }
+  .opstile__code {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    color: var(--c-board-signal);
+    font-weight: 700;
+  }
+  .opstile__title { font-size: var(--t-lg); font-weight: 640; line-height: 1.2; }
+  .opstile__desc { font-size: var(--t-sm); color: var(--c-board-muted); margin: 0; max-width: 38ch; }
+
+  /* ── Departure board ────────────────────────────────────────────── */
+  .board {
+    background: var(--c-board);
+    color: var(--c-board-ink);
+    border-radius: var(--r-lg);
+    overflow: clip;
+  }
+  .board__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    align-items: baseline;
+    justify-content: space-between;
+    padding: var(--s-4) var(--s-5);
+    border-block-end: 1px solid var(--c-board-line);
+  }
+  .board__title {
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-board-signal);
+    font-weight: 700;
+  }
+  .board__meta { font-size: var(--t-xs); color: var(--c-board-muted); font-family: var(--font-mono); }
+
+  /* Dense tables scroll horizontally inside an explicitly labelled,
+     keyboard-focusable region rather than squeezing the type.        */
+  .scroller {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .scroller:focus-visible { outline-color: var(--focus-c-on-dark); outline-offset: -3px; }
+
+  .board table { font-size: var(--t-sm); }
+  .board th {
+    position: sticky;
+    top: 0;
+    background: var(--c-board-raised);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-board-muted);
+    font-weight: 600;
+    padding: var(--s-3) var(--s-4);
+    white-space: nowrap;
+    border-block-end: 1px solid var(--c-board-line);
+  }
+  .board td {
+    padding: var(--s-3) var(--s-4);
+    border-block-end: 1px solid var(--c-board-line);
+    white-space: nowrap;
+    vertical-align: baseline;
+  }
+  .board tbody tr:last-child td { border-block-end: 0; }
+  .board tbody tr:hover td { background: var(--c-board-raised); }
+  .board a { color: var(--c-board-signal); }
+  .board a:focus-visible { outline-color: var(--focus-c-on-dark); }
+  .board .code { color: var(--c-board-ink); }
+  .board .muted { color: var(--c-board-muted); }
+
+  /* ── Directory rows — wide, comparable, link-dense ──────────────── */
+  .dirlist { list-style: none; margin: 0; padding: 0; border-block-start: 1px solid var(--c-line); }
+  .dirrow {
+    display: grid;
+    gap: var(--s-1) var(--s-4);
+    grid-template-columns: 1fr;
+    padding: var(--s-4) var(--s-2);
+    border-block-end: 1px solid var(--c-line);
+    align-items: baseline;
+  }
+  @media (min-width: 48rem) {
+    .dirrow { grid-template-columns: 5.5rem minmax(0, 1.4fr) minmax(0, 1fr) auto; }
+  }
+  .dirrow:hover { background: var(--c-surface-sunk); }
+  .dirrow__code { font-family: var(--font-mono); font-weight: 700; letter-spacing: var(--tr-code); font-size: var(--t-base); }
+  .dirrow__name { font-weight: 600; }
+  .dirrow__name a { color: var(--c-ink); text-decoration-color: var(--c-line-strong); }
+  .dirrow__name a:hover { color: var(--c-signal); }
+  .dirrow__meta { color: var(--c-ink-muted); font-size: var(--t-sm); margin: 0; max-width: none; }
+  .dirrow__tail { color: var(--c-ink-faint); font-size: var(--t-xs); font-family: var(--font-mono); }
+
+  /* Make the whole row clickable without nesting interactive elements. */
+  .dirrow { position: relative; }
+  .dirrow__name a::after { content: ""; position: absolute; inset: 0; }
+
+  /* ── Cards — reserved for distinct entry points ─────────────────── */
+  .cards {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .card:hover { border-color: var(--c-line-strong); box-shadow: var(--e-2); }
+  .card h3 { font-size: var(--t-lg); }
+  .card h3 a { color: var(--c-ink); text-decoration: none; }
+  .card h3 a::after { content: ""; position: absolute; inset: 0; }
+  .card h3 a:hover { color: var(--c-signal); }
+  .card p { color: var(--c-ink-muted); font-size: var(--t-sm); margin: 0; max-width: none; }
+
+  /* ── Service emblem chip ────────────────────────────────────────── */
+  .emblem {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-1) var(--s-3);
+    border-radius: var(--r-pill);
+    border: 1px solid var(--c-line-strong);
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    font-weight: 650;
+    color: var(--c-ink-muted);
+    white-space: nowrap;
+  }
+  .board .emblem { border-color: var(--c-board-line); color: var(--c-board-muted); }
+
+  /* ── Filters and search ─────────────────────────────────────────── */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    align-items: flex-end;
+    padding: var(--s-4);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+  }
+  .field { display: flex; flex-direction: column; gap: var(--s-1); min-inline-size: 0; }
+  .field > label {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-ink-faint);
+    font-weight: 600;
+  }
+  .field :is(input, select) {
+    min-block-size: var(--tap-comfort);
+    padding: var(--s-2) var(--s-3);
+    background: var(--c-paper);
+    border: 1px solid var(--c-line-strong);
+    border-radius: var(--r-md);
+    font-size: var(--t-sm);
+  }
+  .field input { inline-size: min(100%, 18rem); }
+  .field :is(input, select):focus-visible { border-color: var(--c-signal); }
+
+  .resultcount {
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    color: var(--c-ink-muted);
+    margin: var(--s-4) 0 var(--s-3);
+  }
+  .resultcount strong { color: var(--c-ink); }
+
+  .emptystate {
+    padding: var(--s-7) var(--s-5);
+    text-align: center;
+    border: 1px dashed var(--c-line-strong);
+    border-radius: var(--r-lg);
+    color: var(--c-ink-muted);
+  }
+  .emptystate p { margin-inline: auto; }
+
+  /* ── Prose ──────────────────────────────────────────────────────── */
+  .prose > * + * { margin-block-start: var(--s-4); }
+  .prose h2 { margin-block-start: var(--s-7); font-size: var(--t-xl); }
+  .prose h3 { margin-block-start: var(--s-6); }
+  .prose ul, .prose ol { padding-inline-start: var(--s-5); }
+  .prose li + li { margin-block-start: var(--s-2); }
+  .prose table { font-size: var(--t-sm); }
+  .prose :is(th, td) {
+    padding: var(--s-2) var(--s-3);
+    border-block-end: 1px solid var(--c-line);
+    vertical-align: baseline;
+  }
+  .prose th { background: var(--c-surface-sunk); }
+  .prose blockquote {
+    margin: 0;
+    padding-inline-start: var(--s-4);
+    border-inline-start: 3px solid var(--c-signal);
+    color: var(--c-ink-muted);
+  }
+
+  /* ── Footer ─────────────────────────────────────────────────────── */
+  .footer {
+    margin-block-start: var(--s-9);
+    border-block-start: 1px solid var(--c-line);
+    background: var(--c-surface-sunk);
+    padding-block: var(--s-7);
+    font-size: var(--t-sm);
+  }
+  .footer__grid {
+    display: grid;
+    gap: var(--s-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  }
+  .footer h2 {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-ink-faint);
+    margin-block-end: var(--s-3);
+    font-weight: 600;
+  }
+  .footer ul { list-style: none; margin: 0; padding: 0; }
+  .footer li + li { margin-block-start: var(--s-2); }
+  .footer a { color: var(--c-ink-muted); text-decoration: none; }
+  .footer a:hover { color: var(--c-signal); text-decoration: underline; }
+  .footer__legal {
+    margin-block-start: var(--s-6);
+    padding-block-start: var(--s-5);
+    border-block-start: 1px solid var(--c-line);
+    color: var(--c-ink-faint);
+    font-size: var(--t-xs);
+  }
+
+  /* ── Breadcrumb ─────────────────────────────────────────────────── */
+  .crumbs { font-size: var(--t-xs); font-family: var(--font-mono); color: var(--c-ink-faint); margin-block-end: var(--s-4); }
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; }
+  .crumbs li + li::before { content: "/"; margin-inline-end: var(--s-2); color: var(--c-line-strong); }
+  .crumbs a { color: var(--c-ink-muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--c-signal); text-decoration: underline; }
+
+  /* ── Network map ────────────────────────────────────────────────── */
+  .map {
+    background: var(--c-board);
+    border-radius: var(--r-lg);
+    padding: var(--s-4);
+    /* Space is reserved by the aspect ratio, so nothing shifts. */
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+  }
+  .map svg { inline-size: 100%; block-size: 100%; }
+  .map__station { fill: var(--c-board-muted); transition: fill var(--dur-fast) var(--ease); }
+  .map__station--hub { fill: var(--c-board-signal); }
+  .map__leg {
+    stroke: color-mix(in srgb, var(--c-board-signal) 32%, transparent);
+    stroke-width: 1.25;
+    fill: none;
+  }
+  .map__label {
+    fill: var(--c-board-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  /* Labels collide once the map is narrower than roughly a tablet column;
+     the station list on the same page carries the identical data. */
+  @container (max-width: 30rem) { .map__label { display: none; } }
+}
+
+/* ────────────────────────── UTILITIES ─────────────────────────────── */
+@layer utilities {
+  .visually-hidden:not(:focus):not(:active) {
+    position: absolute !important;
+    inline-size: 1px; block-size: 1px;
+    overflow: hidden; clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .stack-2 > * + * { margin-block-start: var(--s-2); }
+  .stack-3 > * + * { margin-block-start: var(--s-3); }
+  .stack-4 > * + * { margin-block-start: var(--s-4); }
+  .stack-5 > * + * { margin-block-start: var(--s-5); }
+  .stack-6 > * + * { margin-block-start: var(--s-6); }
+  /* Indirected through a variable so a dark container can retarget them.
+     A plain `.muted { color: var(--c-ink-muted) }` would win over any
+     `.board .muted` override, because utilities is the last layer — which
+     is how light-surface grey ended up on the dark departure board. */
+  .muted { color: var(--muted-ink, var(--c-ink-muted)); }
+  .faint { color: var(--faint-ink, var(--c-ink-faint)); }
+  .nowrap { white-space: nowrap; }
+  .text-sm { font-size: var(--t-sm); }
+  .text-xs { font-size: var(--t-xs); }
+  .flow-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+  [hidden] { display: none !important; }
+}

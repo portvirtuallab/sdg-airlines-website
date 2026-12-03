@@ -1,0 +1,165 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href } from "../../lib/site";
+import { AIRPORTS, SERVICES, LEGS } from "../../lib/network";
+
+const indexUrl = href("/search-index.json");
+---
+
+<Base
+  title="Search"
+  description="Search the SDG Airlines site by airport code, airport name, city, route, flight number or resource title. Exact airport code matches rank first."
+  path="/search/"
+  crumbs={[{ label: "Home", href: "/" }]}
+>
+  <section class="section">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Search</p>
+        <h1>Search</h1>
+        <p class="muted" style="max-width:62ch; margin-block-start: var(--s-4)">
+          {AIRPORTS.length} stations, {SERVICES.length} services, {LEGS.length} flights and
+          every page on this site. Type an IATA code such as <span class="code">BCN</span>, a
+          city, an airport name, a flight number or a resource title.
+        </p>
+      </div>
+
+      <form class="filters" id="search-form" role="search" aria-label="Search this site">
+        <div class="field" style="flex:1">
+          <label for="s-q">Search</label>
+          <input
+            type="search"
+            id="s-q"
+            name="q"
+            placeholder="BCN, Barcelona, Z9210, dangerous goods…"
+            autocomplete="off"
+            style="inline-size:100%"
+          />
+        </div>
+        <button type="button" class="btn btn--secondary" id="s-reset">Clear</button>
+      </form>
+
+      <p class="resultcount" id="s-count" role="status" aria-live="polite">
+        Type to search.
+      </p>
+
+      <ul class="dirlist" id="s-results" hidden></ul>
+
+      <div class="emptystate" id="s-empty" hidden>
+        <p>Nothing matches that search. Try an airport code, a city or a flight number.</p>
+        <p style="margin-block-start: var(--s-4)">
+          <button type="button" class="btn btn--secondary" id="s-reset-2">Clear search</button>
+        </p>
+      </div>
+
+      <noscript>
+        <div class="sim-notice">
+          <span class="sim-notice__tag">Note</span>
+          <p>
+            Search needs JavaScript. Without it, use the
+            {" "}<a href={href("/network/")}>network</a>,
+            {" "}<a href={href("/routes-schedules/")}>routes &amp; schedules</a> and
+            {" "}<a href={href("/resources/")}>resources</a> directories — they list everything
+            search can find.
+          </p>
+        </div>
+      </noscript>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ indexUrl }}>
+    (function () {
+      var input = document.getElementById("s-q");
+      var list = document.getElementById("s-results");
+      var count = document.getElementById("s-count");
+      var empty = document.getElementById("s-empty");
+      var form = document.getElementById("search-form");
+      if (!input || !list || !count || !empty || !form) return;
+
+      var data = null;
+      var pending = null;
+
+      function score(entry, q) {
+        // Exact IATA code first, then code prefix, then title, then anything.
+        if (entry.code && entry.code.toLowerCase() === q) return 0;
+        if (entry.code && entry.code.toLowerCase().indexOf(q) === 0) return 1;
+        if (entry.title.toLowerCase().indexOf(q) === 0) return 2;
+        if (entry.title.toLowerCase().indexOf(q) !== -1) return 3;
+        if (entry.terms.indexOf(q) !== -1) return 4;
+        return -1;
+      }
+
+      function render(q) {
+        if (!data) { pending = q; return; }
+        if (!q) {
+          list.hidden = true;
+          empty.hidden = true;
+          count.textContent = "Type to search.";
+          return;
+        }
+        var hits = [];
+        for (var i = 0; i < data.length; i++) {
+          var s = score(data[i], q);
+          if (s >= 0) hits.push({ s: s, e: data[i] });
+        }
+        hits.sort(function (a, b) { return a.s - b.s || a.e.title.localeCompare(b.e.title); });
+        hits = hits.slice(0, 60);
+
+        list.innerHTML = hits
+          .map(function (h) {
+            var e = h.e;
+            return (
+              '<li class="dirrow"><span class="dirrow__code">' +
+              (e.code || e.kind.slice(0, 3)) +
+              '</span><span class="dirrow__name"><a href="' +
+              e.href +
+              '">' +
+              e.title +
+              '</a></span><p class="dirrow__meta">' +
+              e.subtitle +
+              '</p><span class="dirrow__tail">' +
+              e.kind +
+              "</span></li>"
+            );
+          })
+          .join("");
+
+        list.hidden = hits.length === 0;
+        empty.hidden = hits.length !== 0;
+        count.innerHTML = "<strong>" + hits.length + "</strong> result" + (hits.length === 1 ? "" : "s");
+      }
+
+      fetch(indexUrl)
+        .then(function (r) { return r.json(); })
+        .then(function (json) {
+          data = json;
+          render(pending != null ? pending : input.value.trim().toLowerCase());
+        })
+        .catch(function () {
+          count.textContent = "Search could not load. Use the directories instead.";
+        });
+
+      function run(write) {
+        var q = input.value.trim().toLowerCase();
+        render(q);
+        if (write) {
+          history.replaceState(null, "", q ? "?q=" + encodeURIComponent(input.value.trim()) : location.pathname);
+        }
+      }
+
+      form.addEventListener("input", function () { run(true); });
+      form.addEventListener("submit", function (e) { e.preventDefault(); });
+      function reset() { input.value = ""; run(true); input.focus(); }
+      document.getElementById("s-reset").addEventListener("click", reset);
+      document.getElementById("s-reset-2").addEventListener("click", reset);
+      window.addEventListener("popstate", function () {
+        input.value = new URLSearchParams(location.search).get("q") || "";
+        run(false);
+      });
+
+      input.value = new URLSearchParams(location.search).get("q") || "";
+      run(false);
+      input.focus();
+    })();
+  </script>
+</Base>

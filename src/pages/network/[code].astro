@@ -1,0 +1,157 @@
+---
+import Base from "../../layouts/Base.astro";
+import DepartureBoard from "../../components/DepartureBoard.astro";
+import NetworkMap from "../../components/NetworkMap.astro";
+import { href, TOOLS } from "../../lib/site";
+import {
+  AIRPORTS,
+  PROVENANCE,
+  boardRows,
+  servicesAt,
+  lanesFrom,
+  isHub,
+  stationLabel,
+  formatOffset,
+  type Airport,
+} from "../../lib/network";
+
+export function getStaticPaths() {
+  return AIRPORTS.map((a) => ({
+    params: { code: a.code.toLowerCase() },
+    props: { station: a },
+  }));
+}
+
+const { station } = Astro.props as { station: Airport };
+
+const services = servicesAt(station.code);
+const departures = boardRows().filter((r) => r.leg.origin === station.code);
+const arrivals = boardRows().filter((r) => r.leg.destination === station.code);
+const lanes = lanesFrom(station.code);
+const tariffDate = PROVENANCE.generatedAt.slice(0, 10);
+const offset = formatOffset(station.utcOffset);
+---
+
+<Base
+  title={`${station.city} ${station.code}`}
+  description={`${station.name} in the SDG Airlines simulated network: ${services.length} services, ${departures.length} scheduled departures, local time ${offset}, and ${lanes} published lanes.`}
+  path={`/network/${station.code.toLowerCase()}/`}
+  crumbs={[
+    { label: "Home", href: "/" },
+    { label: "Network", href: "/network/" },
+  ]}
+>
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Station</p>
+        <h1>
+          <span class="code">{station.code}</span>
+          <span class="muted"> — {station.city}</span>
+        </h1>
+        <p class="muted" style="max-width: 62ch; margin-block-start: var(--s-4)">
+          {station.name}, {station.country}.
+          {isHub(station.code) && " This station is a hub."}
+        </p>
+      </div>
+
+      <dl class="cards" style="gap: var(--s-3)">
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">IATA · ICAO</dt>
+          <dd class="code code--lg" style="margin:0">
+            {station.code}{station.icao && ` · ${station.icao}`}
+          </dd>
+        </div>
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">Country</dt>
+          <dd style="margin:0; font-weight:640">{station.country}</dd>
+        </div>
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">Local time</dt>
+          <dd style="margin:0">
+            <span class="code code--lg">{offset}</span>
+            <span class="text-sm muted" style="display:block">
+              Fixed offset, no daylight saving rule
+            </span>
+          </dd>
+        </div>
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">Published lanes</dt>
+          <dd style="margin:0">
+            <span class="code code--lg">{lanes}</span>
+            <span class="text-sm muted" style="display:block">
+              Destinations rateable from here
+            </span>
+          </dd>
+        </div>
+        <div class="card">
+          <dt class="eyebrow" style="margin:0">Customs area</dt>
+          <dd style="margin:0">
+            <span style="font-weight:640">
+              {station.schengen ? "Schengen" : "Non-Schengen"}
+            </span>
+            <span class="text-sm muted" style="display:block">
+              {station.authority ?? "Airport authority unavailable"}
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      {
+        services.length > 0 ? (
+          <div class="flow-row">
+            <span class="eyebrow" style="margin:0">Services calling</span>
+            {services.map((s) => (
+              <a class="emblem" href={href(`/routes-schedules/${s.id}/`)}>
+                {s.emblem} {s.service}
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="muted">No scheduled service calls at this station.</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <DepartureBoard
+        rows={departures}
+        title={`Departures from ${station.code}`}
+        meta={`Published rotation · tariffs of ${tariffDate}`}
+        caption={`Scheduled departures from ${station.name}: flight number, service, destination, local departure and arrival, block time and operating aircraft.`}
+      />
+      <DepartureBoard
+        rows={arrivals}
+        title={`Arrivals at ${station.code}`}
+        meta={`Published rotation · tariffs of ${tariffDate}`}
+        caption={`Scheduled arrivals at ${station.name}: flight number, service, origin, local departure and arrival, block time and operating aircraft.`}
+      />
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>Working with this station</h2>
+      <ul class="cards">
+        <li class="card">
+          <h3><a href={TOOLS.quote.url}>Rate a shipment from {station.code}</a></h3>
+          <p>{lanes} destinations are published from here in the rating desk.</p>
+        </li>
+        <li class="card">
+          <h3><a href={TOOLS.arrival.url}>Arrival charges at {station.code}</a></h3>
+          <p>
+            Security, customs, handling and storage the consignee pays at this station before
+            the cargo leaves the warehouse.
+          </p>
+        </li>
+      </ul>
+      <NetworkMap highlight={[station.code]} />
+      <p class="text-sm muted">
+        {stationLabel(station.code)} shown in the network. Every station is listed on the
+        {" "}<a href={href("/network/")}>network page</a>.
+      </p>
+    </div>
+  </section>
+</Base>

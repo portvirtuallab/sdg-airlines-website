@@ -1,0 +1,141 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href, TOOLS } from "../../lib/site";
+import { AIRPORTS, LANES, PROVENANCE } from "../../lib/network";
+
+const tariffDate = PROVENANCE.generatedAt.slice(0, 10);
+
+/** Exactly the fields the deployed tool asks for — verified 2 December 2026. */
+const needed = [
+  { label: "Airport of departure", note: "IATA code. Any of the " + AIRPORTS.length + " stations." },
+  { label: "Airport of destination", note: "Must be a published lane from your origin." },
+  { label: "Nature and quantity of goods", note: "As it will read on the air waybill." },
+  { label: "Weight and dimensions", note: "The tool works out chargeable weight; you can override it." },
+  { label: "Currency", note: "Euro or US dollar." },
+  { label: "Incoterm 2020", note: "Defaults to CPT. Your case usually specifies one." },
+  { label: "Ready for departure on", note: "The date the consignment is available." },
+  { label: "Handling and customs clearance", note: "Whether each is required." },
+  { label: "Days in the destination warehouse", note: "Drives storage, which is tiered with free days." },
+  { label: "Your name, email and PIN", note: "Your institution's code, issued by your trainer." },
+];
+---
+
+<Base
+  title="Get a simulated quote"
+  description="What to have ready before you open the SDG Airlines rate quotation tool, and how the rate line it prints is built — chargeable weight, rate band, surcharges and destination charges."
+  path="/quote/"
+  crumbs={[{ label: "Home", href: "/" }]}
+>
+  <section class="section--tight">
+    <div class="shell shell--wide hero__grid" style="align-items:start">
+      <div>
+        <p class="eyebrow">Rate quotation</p>
+        <h1>Get a simulated quote</h1>
+        <p class="hero__lede">
+          Origin to destination, with the chargeable weight worked out, the rate band applied,
+          surcharges added and every charge waiting at the destination station listed. It prints
+          as an air waybill rate line you can hand in.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={TOOLS.quote.url}>Open the quotation tool</a>
+          <a class="btn btn--secondary" href={href("/arrival-charges/")}>
+            I only need arrival charges
+          </a>
+        </div>
+        <p class="text-sm muted" style="margin-block-start: var(--s-4)">
+          The tool opens in the cargo rating desk, which is where the tariffs live. Current
+          tariffs are dated {tariffDate}, covering {LANES.length} lanes.
+        </p>
+      </div>
+
+      <div class="board">
+        <div class="board__head">
+          <h2 class="board__title">Before you start</h2>
+          <p class="board__meta">10 inputs</p>
+        </div>
+        <div class="scroller">
+          <table>
+            <caption class="visually-hidden">
+              What the rate quotation tool asks for, and what each input is used for
+            </caption>
+            <tbody>
+              {
+                needed.map((n) => (
+                  <tr>
+                    <th scope="row" style="position:static; white-space:normal">{n.label}</th>
+                    <td class="muted" style="white-space:normal">{n.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--prose prose">
+      <h2>How the rate line is built</h2>
+      <p>
+        <strong>Chargeable weight first.</strong> Air cargo is rated on the greater of actual
+        weight and volumetric weight. The volumetric factor is 167, and the result is rounded up
+        to the nearest half kilo. If your case gives you a chargeable weight directly, use the
+        override field.
+      </p>
+      <p>
+        <strong>Then the rate band.</strong> Each lane publishes a minimum charge and rates that
+        step down at weight breaks — 0, 100, 300 and 500 kg. Crossing a break can make a heavier
+        consignment cheaper, which is a point most cases are built to make.
+      </p>
+      <p>
+        <strong>Then surcharges.</strong> Emissions trading (per kilometre), X-ray screening (a
+        fixed fee plus a rate on the weight), an airport surcharge, and customs cost where
+        clearance is required. The
+        {" "}<a href={href("/resources/air-cargo-invoice/")}>air cargo invoice page</a>
+        {" "}explains what each line pays for.
+      </p>
+      <p>
+        <strong>Then the destination.</strong> Security, customs clearance, truck loading,
+        terminal handling, storage and import documentation at the arrival station. These depend
+        on the cargo type you picked, so check the
+        {" "}<a href={href("/cargo-services/")}>cargo services</a> pages first.
+      </p>
+
+      <h2>Printing the result</h2>
+      <p>
+        The tool prints the quotation from the browser — use your browser's print command, or
+        save it as a PDF from the print dialogue. That printed rate line is what most cases ask
+        you to hand in.
+      </p>
+
+      <h2>Keep your PIN private</h2>
+      <p>
+        The tool asks for your name, email address and Port Virtual Lab PIN. Enter them only in
+        the tool itself. Never put a PIN in a URL, a shared document or a message — and if you
+        need to report a problem with a quotation, send the station codes and the figures, not
+        your credentials.
+      </p>
+
+      <h2>Related</h2>
+      <ul>
+        <li><a href={TOOLS.glossary.url}>Air cargo glossary</a> — every term the tool puts on screen</li>
+        <li><a href={href("/routes-schedules/")}>Routes &amp; schedules</a> — check the routing first</li>
+        <li><a href={href("/master-awb/")}>Get a Master AWB number</a> — the next step in most cases</li>
+      </ul>
+
+      <h2 id="legacy-form">Legacy quotation form</h2>
+      <p>
+        The previous website collected quotation requests through a Google Form. The rating desk
+        above has replaced it, and it is the path to use unless your case explicitly tells you
+        otherwise.
+      </p>
+      <p>
+        Some older cases may still reference the form, so it stays reachable:
+        {" "}<a href={TOOLS.legacyQuoteForm.url}>open the legacy quotation form</a>. It does not
+        calculate anything — it records a request. If a case sends you here, tell your trainer,
+        because we are trying to find out which cases still depend on it.
+      </p>
+    </div>
+  </section>
+</Base>

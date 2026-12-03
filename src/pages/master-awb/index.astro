@@ -1,0 +1,131 @@
+---
+import Base from "../../layouts/Base.astro";
+import { href, TOOLS, SITE } from "../../lib/site";
+---
+
+<Base
+  title="Get a Master AWB number"
+  description="How to request the Master Air Waybill number your Port Virtual Lab case needs: where to find your Team Name and PIN, what the 083 number is made of, and where it goes in your documents."
+  path="/master-awb/"
+  crumbs={[{ label: "Home", href: "/" }]}
+>
+  <section class="section--tight">
+    <div class="shell shell--wide hero__grid" style="align-items:start">
+      <div>
+        <p class="eyebrow">Exercise step</p>
+        <h1>Get a Master AWB number</h1>
+        <p class="hero__lede">
+          Every consignment needs a Master Air Waybill number before the paperwork can be
+          completed. The generator issues one for your team, and it is the number your case
+          documents are checked against.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={TOOLS.mawb.url}>Open the MAWB generator</a>
+          <a class="btn btn--secondary" href={TOOLS.exercise.url}>Air export exercise</a>
+        </div>
+        <p class="text-sm muted" style="margin-block-start: var(--s-4)">
+          The generator runs in the Port Virtual Lab workflow on Google Sites. It is the
+          authorised tool — this site links to it and does not replace it.
+        </p>
+      </div>
+
+      <div class="board">
+        <div class="board__head">
+          <h2 class="board__title">Anatomy of the number</h2>
+          <p class="board__meta">{SITE.awbPrefix}-XXXXXXX</p>
+        </div>
+        <div class="scroller">
+          <table>
+            <caption class="visually-hidden">
+              The three parts of an SDG Airlines Master Air Waybill number
+            </caption>
+            <tbody>
+              <tr>
+                <th scope="row" style="position:static">Prefix</th>
+                <td class="num">{SITE.awbPrefix}</td>
+                <td class="muted" style="white-space:normal">
+                  The airline. Always {SITE.awbPrefix} for SDG Airlines.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" style="position:static">Serial</th>
+                <td class="num">7 digits</td>
+                <td class="muted" style="white-space:normal">Unique to your consignment.</td>
+              </tr>
+              <tr>
+                <th scope="row" style="position:static">Check digit</th>
+                <td class="num">1 digit</td>
+                <td class="muted" style="white-space:normal">
+                  Under the IATA rule, the serial divided by 7, remainder taken. A mistyped
+                  number fails the check instead of misrouting the cargo.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--prose prose">
+      <h2>What you need before you open it</h2>
+      <p>
+        The form asks for your <strong>Team Name</strong> and <strong>PIN</strong>. Both are
+        issued by your trainer at the start of the exercise — they are not something you choose
+        and not something this website can give you. If you do not have them, ask your trainer
+        before going any further; the generator will not issue a number without them.
+      </p>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">Privacy</span>
+        <p>
+          Enter your Team Name and PIN only in the generator itself. This website never asks for
+          them, never stores them and never puts them in a link. Do not paste them into a
+          document, a chat message or a URL — and do not include them if you report a problem.
+        </p>
+      </div>
+
+      <h2>Where the number goes</h2>
+      <p>
+        The MAWB number is what ties the parts of your case together. It goes on:
+      </p>
+      <ul>
+        <li>the <strong>Master Air Waybill</strong> itself, the transport document for the consignment;</li>
+        <li>the <strong>flight manifest</strong>, where it identifies your consignment on the aircraft;</li>
+        <li>the <strong>house manifest</strong>, against the house air waybills consolidated under it;</li>
+        <li>the <strong>invoice</strong>, where charges such as truck loading are levied per MAWB.</li>
+      </ul>
+      <p>
+        The <a href={href("/about/digitization/")}>digitization page</a> sets out the full
+        document families, and the <a href={href("/resources/downloads/")}>downloads page</a>
+        {" "}has a ready-to-fill air waybill.
+      </p>
+
+      <h2>Where this sits in the exercise</h2>
+      <ol>
+        <li>
+          Find the routing on <a href={href("/routes-schedules/")}>routes &amp; schedules</a> —
+          you need the origin and destination stations and the service.
+        </li>
+        <li>
+          Rate the consignment with <a href={href("/quote/")}>the quotation tool</a> and print
+          the rate line.
+        </li>
+        <li><strong>Request the MAWB number here.</strong></li>
+        <li>
+          Complete the case documents in the
+          {" "}<a href={TOOLS.exercise.url}>PVL air export exercise</a>.
+        </li>
+      </ol>
+
+      <h2>If the generator does not load</h2>
+      <p>
+        The generator is hosted on Google Sites, separately from this site. If it does not open,
+        it has not been replaced or moved — tell your trainer, and keep the rest of your case
+        work going in the meantime. The direct address is:
+      </p>
+      <p><a href={TOOLS.mawb.url}>{TOOLS.mawb.url}</a></p>
+    </div>
+  </section>
+</Base>

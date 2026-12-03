@@ -1,0 +1,101 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection, render } from "astro:content";
+import { href, TOOLS } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("cargoServices");
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const others = (await getCollection("cargoServices"))
+  .filter((e) => e.id !== entry.id)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title={entry.data.title}
+  description={entry.data.description}
+  path={`/cargo-services/${entry.id}/`}
+  crumbs={[
+    { label: "Home", href: "/" },
+    { label: "Cargo services", href: "/cargo-services/" },
+  ]}
+>
+  <section class="section--tight">
+    <div class="shell shell--wide">
+      <div class="hero__grid" style="align-items:start">
+        <div>
+          <p class="eyebrow">Cargo service</p>
+          <h1>{entry.data.title}</h1>
+          <p class="hero__lede">{entry.data.description}</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href={TOOLS.quote.url}>Rate this cargo</a>
+            {
+              entry.data.reference && (
+                <a class="btn btn--secondary" href={entry.data.reference.url}>
+                  {entry.data.reference.label}
+                </a>
+              )
+            }
+          </div>
+        </div>
+
+        {
+          entry.data.specs.length > 0 && (
+            <div class="board">
+              <div class="board__head">
+                <h2 class="board__title">Acceptance</h2>
+                <p class="board__meta">{entry.data.quoterType ?? "—"}</p>
+              </div>
+              <div class="scroller">
+                <table>
+                  <caption class="visually-hidden">
+                    Acceptance parameters for {entry.data.title}
+                  </caption>
+                  <tbody>
+                    {entry.data.specs.map((s) => (
+                      <tr>
+                        <th scope="row" style="position:static">{s.label}</th>
+                        <td class="num">{s.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--prose prose">
+      <Content />
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>Other cargo services</h2>
+      <ul class="cards">
+        {
+          others.map((o) => (
+            <li class="card">
+              <h3><a href={href(`/cargo-services/${o.id}/`)}>{o.data.title}</a></h3>
+              <p>{o.data.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="text-xs faint">
+        Source: {entry.data.source === "original" ? "written for this site" : entry.data.source}
+        {" · "}status {entry.data.status} · reviewed
+        {" "}{entry.data.reviewed.toISOString().slice(0, 10)}
+      </p>
+    </div>
+  </section>
+</Base>

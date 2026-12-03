@@ -1,0 +1,95 @@
+---
+import { href } from "../lib/site";
+import { stationLabel, type BoardRow } from "../lib/network";
+
+interface Props {
+  rows: BoardRow[];
+  title: string;
+  /** Short line under the title saying where the data comes from. */
+  meta: string;
+  /** Render the aircraft column. Off on the compact homepage preview. */
+  showAircraft?: boolean;
+  /** Caption read by screen readers and shown to sighted users. */
+  caption: string;
+  /** Id so filter scripts can find the body. */
+  id?: string;
+}
+
+const { rows, title, meta, showAircraft = true, caption, id } = Astro.props;
+---
+
+<div class="board">
+  <div class="board__head">
+    <h2 class="board__title">{title}</h2>
+    <p class="board__meta">{meta}</p>
+  </div>
+
+  {
+    rows.length === 0 ? (
+      <div class="emptystate" style="border:0;color:var(--c-board-muted)">
+        <p>Schedule unavailable.</p>
+      </div>
+    ) : (
+      /* Dense table: an explicitly labelled, keyboard-focusable scroll
+         region rather than shrinking the type below a legible size. */
+      <div
+        class="scroller"
+        role="region"
+        aria-label={`${title}, scrollable table`}
+        tabindex="0"
+      >
+        <table id={id}>
+          <caption class="visually-hidden">{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Flight</th>
+              <th scope="col">Service</th>
+              <th scope="col">From</th>
+              <th scope="col">To</th>
+              <th scope="col">Dep</th>
+              <th scope="col">Arr</th>
+              <th scope="col">Block</th>
+              <th scope="col">
+                <abbr title="Day within this service's own rotation sequence">Cycle day</abbr>
+              </th>
+              {showAircraft && <th scope="col">Aircraft</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr
+                data-service={r.service.service}
+                data-origin={r.leg.origin}
+                data-destination={r.leg.destination}
+                data-search={`${r.leg.flightNumber} ${r.leg.origin} ${r.leg.destination} ${r.service.service} ${r.service.emblem} ${stationLabel(r.leg.origin)} ${stationLabel(r.leg.destination)}`.toLowerCase()}
+              >
+                <td class="code">{r.leg.flightNumber}</td>
+                <td>
+                  <a href={href(`/routes-schedules/${r.service.id}/`)}>
+                    {r.service.emblem}
+                  </a>
+                  <span class="muted"> {r.service.service}</span>
+                </td>
+                <td>
+                  <a href={href(`/network/${r.leg.origin.toLowerCase()}/`)} class="code">
+                    {r.leg.origin}
+                  </a>
+                </td>
+                <td>
+                  <a href={href(`/network/${r.leg.destination.toLowerCase()}/`)} class="code">
+                    {r.leg.destination}
+                  </a>
+                </td>
+                <td class="num">{r.departure ?? "—"}</td>
+                <td class="num">{r.arrival ?? "—"}</td>
+                <td class="num muted">{r.block ?? "—"}</td>
+                <td class="num muted">{r.day ?? "—"}</td>
+                {showAircraft && <td class="muted">{r.rotation.aircraft}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</div>

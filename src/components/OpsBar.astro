@@ -1,0 +1,38 @@
+---
+import { TOOLS, href } from "../lib/site";
+
+/**
+ * The three operational entry points, given equal weight and a dark surface
+ * so they read as the working part of the page rather than marketing.
+ * Master AWB points at our own guidance page, which then hands off to the
+ * authorised Google Sites workflow — learners need the Team Name and PIN
+ * context before they land on the form.
+ */
+const tiles = [
+  { ...TOOLS.quote, href: TOOLS.quote.url, external: true },
+  { ...TOOLS.arrival, href: TOOLS.arrival.url, external: true },
+  {
+    label: "Get a Master AWB number",
+    code: "MAWB",
+    description:
+      "The Master Air Waybill number your PVL case needs. You will be asked for your Team Name and PIN.",
+    href: href("/master-awb/"),
+    external: false,
+  },
+];
+---
+
+<section class="opsbar" aria-labelledby="ops-heading">
+  <h2 id="ops-heading" class="visually-hidden">Operational tools</h2>
+  <div class="opsbar__grid">
+    {
+      tiles.map((t) => (
+        <a class="opstile" href={t.href}>
+          <span class="opstile__code">{t.code}</span>
+          <span class="opstile__title">{t.label}</span>
+          <p class="opstile__desc">{t.description}</p>
+        </a>
+      ))
+    }
+  </div>
+</section>

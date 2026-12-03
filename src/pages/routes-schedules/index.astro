@@ -1,0 +1,270 @@
+---
+import Base from "../../layouts/Base.astro";
+import DepartureBoard from "../../components/DepartureBoard.astro";
+import NetworkMap from "../../components/NetworkMap.astro";
+import { href } from "../../lib/site";
+import {
+  SERVICES,
+  LEGS,
+  AIRPORTS,
+  PROVENANCE,
+  boardRows,
+  frequency,
+  stationLabel,
+  legsOf,
+} from "../../lib/network";
+
+const rows = boardRows();
+const tariffDate = PROVENANCE.generatedAt.slice(0, 10);
+
+/** Only stations that actually appear on a leg can be filtered on. */
+const flownCodes = [...new Set(LEGS.flatMap((l) => [l.origin, l.destination]))].sort();
+const stations = AIRPORTS.filter((a) => flownCodes.includes(a.code));
+---
+
+<Base
+  title="Routes & schedules"
+  description={`All ${SERVICES.length} SDG Airlines services and ${LEGS.length} legs, with flight numbers, scheduled local departure and arrival, block times and the aircraft rotation each leg belongs to.`}
+  path="/routes-schedules/"
+>
+  <section class="section">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">Operations</p>
+        <h1>Routes &amp; schedules</h1>
+        <p class="muted" style="max-width: 62ch; margin-block-start: var(--s-4)">
+          {SERVICES.length} services, {LEGS.length} legs and {rows.length} scheduled departures
+          across the simulated network. Times are the published rotation, shown in local time at
+          each station.
+        </p>
+      </div>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">Derived</span>
+        <p>
+          Departure and arrival times are calculated from the published rotation — the aircraft's
+          seed time plus each leg's offset — and converted to the station's local time. Station
+          offsets are fixed and carry no daylight saving rule, so these are scheduled times as
+          the simulation models them, not live status.
+        </p>
+      </div>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">Read this</span>
+        <p>
+          Four aircraft are assigned to two services each. The source publishes each service's
+          leg offsets independently and does not say which service an aircraft flies on which
+          day of its cycle — so two services sharing an aircraft can both show a departure at
+          the same clock time. <strong>Cycle day</strong> counts days within a single service's
+          own sequence, not across the aircraft's whole rotation. Check the service page when
+          the routing matters.
+        </p>
+      </div>
+
+      <!-- ── Filters ─────────────────────────────────────────────── -->
+      <form class="filters" id="schedule-filters" role="search" aria-label="Filter schedules">
+        <div class="field">
+          <label for="f-q">Search</label>
+          <input
+            type="search"
+            id="f-q"
+            name="q"
+            placeholder="Airport code, city or flight number"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="f-service">Service</label>
+          <select id="f-service" name="service">
+            <option value="">All services</option>
+            {
+              SERVICES.map((s) => (
+                <option value={s.service}>
+                  {s.emblem} — {s.service}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-from">From</label>
+          <select id="f-from" name="from">
+            <option value="">Any station</option>
+            {stations.map((a) => <option value={a.code}>{a.code} — {a.city}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-to">To</label>
+          <select id="f-to" name="to">
+            <option value="">Any station</option>
+            {stations.map((a) => <option value={a.code}>{a.code} — {a.city}</option>)}
+          </select>
+        </div>
+        <button type="button" class="btn btn--secondary" id="f-reset">Clear filters</button>
+      </form>
+
+      <!-- Result count is announced, so filtering is perceivable without sight -->
+      <p class="resultcount" id="result-count" role="status" aria-live="polite">
+        Showing <strong>{rows.length}</strong> of {rows.length} departures
+      </p>
+
+      <div id="board-wrap">
+        <DepartureBoard
+          rows={rows}
+          id="schedule-table"
+          title="All departures"
+          meta={`Published rotation · tariffs of ${tariffDate}`}
+          caption="Every scheduled leg: flight number, service, origin and destination station, scheduled local departure and arrival, block time, day of the rotation cycle, and the aircraft operating it."
+        />
+      </div>
+
+      <div class="emptystate" id="empty-state" hidden>
+        <p>No schedules match these filters. Clear the filters or try a different airport.</p>
+        <p style="margin-block-start: var(--s-4)">
+          <button type="button" class="btn btn--secondary" id="f-reset-2">Clear filters</button>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Services ──────────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide">
+      <h2>Services</h2>
+      <p class="muted" style="margin-block-end: var(--s-5)">
+        Each service is a fixed rotation flown by one or more aircraft.
+      </p>
+      <ul class="dirlist">
+        {
+          SERVICES.map((s) => {
+            const legs = legsOf(s.service);
+            const first = legs[0];
+            const last = legs[legs.length - 1];
+            return (
+              <li class="dirrow">
+                <span class="dirrow__code">{s.hub}</span>
+                <span class="dirrow__name">
+                  <a href={href(`/routes-schedules/${s.id}/`)}>
+                    {s.emblem} — {s.service}
+                  </a>
+                </span>
+                <p class="dirrow__meta">
+                  {legs.length} legs
+                  {first && last && (
+                    <> · {stationLabel(first.origin)} → {stationLabel(last.destination)}</>
+                  )}
+                </p>
+                <span class="dirrow__tail">{frequency(s.service)}</span>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Map ───────────────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <h2>Network map</h2>
+      <p class="muted">
+        A schematic of the stations and legs above. Every station it shows is also listed on the
+        <a href={href("/network/")}>network page</a>, so the map is never the only way to reach
+        the information.
+      </p>
+      <NetworkMap />
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var form = document.getElementById("schedule-filters");
+      var table = document.getElementById("schedule-table");
+      var count = document.getElementById("result-count");
+      var empty = document.getElementById("empty-state");
+      var wrap = document.getElementById("board-wrap");
+      if (!form || !table || !count || !empty || !wrap) return;
+
+      var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+      var total = rows.length;
+      var q = document.getElementById("f-q");
+      var service = document.getElementById("f-service");
+      var from = document.getElementById("f-from");
+      var to = document.getElementById("f-to");
+
+      // mode: "none" (no URL write), "replace" (typing), "push" (a committed
+      // choice). Typing must not stack a history entry per keystroke, but a
+      // changed select is a decision worth going back to.
+      function apply(mode) {
+        var qv = q.value.trim().toLowerCase();
+        var sv = service.value;
+        var fv = from.value;
+        var tv = to.value;
+        var shown = 0;
+
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var ok =
+            (!qv || r.dataset.search.indexOf(qv) !== -1) &&
+            (!sv || r.dataset.service === sv) &&
+            (!fv || r.dataset.origin === fv) &&
+            (!tv || r.dataset.destination === tv);
+          r.hidden = !ok;
+          if (ok) shown++;
+        }
+
+        count.innerHTML =
+          "Showing <strong>" + shown + "</strong> of " + total + " departures";
+        empty.hidden = shown !== 0;
+        wrap.hidden = shown === 0;
+
+        // Non-sensitive filter state lives in the URL so a trainer can share
+        // a filtered view, and so back/forward and reload all work.
+        if (mode !== "none") {
+          var p = new URLSearchParams();
+          if (qv) p.set("q", q.value.trim());
+          if (sv) p.set("service", sv);
+          if (fv) p.set("from", fv);
+          if (tv) p.set("to", tv);
+          var s = p.toString();
+          var url = s ? "?" + s : location.pathname;
+          if (mode === "push" && url !== location.search + location.pathname) {
+            history.pushState(null, "", url);
+          } else {
+            history.replaceState(null, "", url);
+          }
+        }
+      }
+
+      function readUrl() {
+        var p = new URLSearchParams(location.search);
+        q.value = p.get("q") || "";
+        service.value = p.get("service") || "";
+        from.value = p.get("from") || "";
+        to.value = p.get("to") || "";
+        apply("none");
+      }
+
+      form.addEventListener("input", function () { apply("replace"); });
+      form.addEventListener("change", function (e) {
+        apply(e.target === q ? "replace" : "push");
+      });
+      form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+      function reset() {
+        q.value = "";
+        service.value = "";
+        from.value = "";
+        to.value = "";
+        apply("push");
+        q.focus();
+      }
+      document.getElementById("f-reset").addEventListener("click", reset);
+      document.getElementById("f-reset-2").addEventListener("click", reset);
+
+      // Back and forward move between filter states.
+      window.addEventListener("popstate", readUrl);
+      readUrl();
+    })();
+  </script>
+</Base>

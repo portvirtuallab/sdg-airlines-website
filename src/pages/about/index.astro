@@ -1,0 +1,90 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import { href, SITE, EXTERNAL } from "../../lib/site";
+import { AIRPORTS, SERVICES, ROTATIONS } from "../../lib/network";
+
+const entries = (await getCollection("about")).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base
+  title="About SDG Airlines"
+  description="SDG Airlines is a simulated cargo airline run by Escola Europea – Intermodal Transport as part of Port Virtual Lab. What it is, what it is for, and what is real about it."
+  path="/about/"
+>
+  <section class="section">
+    <div class="shell shell--wide stack-5">
+      <div>
+        <p class="eyebrow">About</p>
+        <h1>A simulated cargo airline</h1>
+        <p class="hero__lede">
+          SDG Airlines exists so that people learning air cargo can do the work rather than read
+          about it: plan a routing, rate a consignment, and produce the documents a real
+          shipment would need.
+        </p>
+      </div>
+
+      <div class="sim-notice">
+        <span class="sim-notice__tag">Simulation</span>
+        <p>
+          SDG Airlines is operated by {SITE.operator} as part of {SITE.programme}. It is not a
+          real airline. It offers no real service, carries no cargo and sells nothing. Any
+          resemblance to a real carrier is coincidental.
+        </p>
+      </div>
+
+      <div class="prose" style="max-width:none">
+        <h2>What it is for</h2>
+        <p style="max-width:62ch">
+          Vocational, university and professional training courses use SDG Airlines to give
+          learners a consistent carrier to work against. A case gives you a consignment and a
+          destination; the airline gives you a network to route it through, a tariff to rate it
+          with, and a Master Air Waybill number to put on the paperwork. Because every learner
+          works against the same published data, a trainer can mark the answer.
+        </p>
+
+        <h2>What is real about it</h2>
+        <p style="max-width:62ch">
+          The regulatory material is real: the IATA dangerous goods, perishable cargo and
+          temperature control regimes, the Incoterms, the document families that move with air
+          cargo, and the structure of an air cargo invoice. Those are the things worth learning,
+          and they are reproduced from their sources.
+        </p>
+        <p style="max-width:62ch">
+          The airline around them is invented. The {AIRPORTS.length} stations are real airports
+          with their real codes and coordinates, but the {SERVICES.length} services that connect
+          them, the {ROTATIONS.length} aircraft that fly them and every rate quoted are
+          constructed for teaching.
+        </p>
+
+        <h2>Where it came from</h2>
+        <p style="max-width:62ch">
+          The airline was built in 2022 by Escola Europea – Intermodal Transport, a training
+          centre founded in Barcelona in 2006. It sits alongside the other Port Virtual Lab
+          products — SDG Lines, MEDtrade and Playforwarding — which cover the maritime and
+          forwarding sides of the same supply chain.
+        </p>
+        <p>
+          <a href={EXTERNAL.pvl}>PVL.ONE</a> ·
+          <a href={EXTERNAL.escola}>Escola Europea</a>
+        </p>
+      </div>
+
+      <h2>More about the airline</h2>
+      <ul class="dirlist">
+        {
+          entries.map((e) => (
+            <li class="dirrow">
+              <span class="dirrow__code">{String(e.data.order).padStart(2, "0")}</span>
+              <span class="dirrow__name">
+                <a href={href(`/about/${e.id}/`)}>{e.data.title}</a>
+              </span>
+              <p class="dirrow__meta">{e.data.description}</p>
+              <span class="dirrow__tail">{e.data.status}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
