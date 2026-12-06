@@ -212,7 +212,7 @@
      specificity, so the hiding rules name both classes. */
   :root.no-js .btn.navtoggle { display: none; }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 75rem) {
     .masthead__bar { flex-wrap: nowrap; padding-block: 0; }
     .btn.navtoggle { display: none; }
     .masthead__cta { order: 3; }
@@ -230,7 +230,7 @@
     }
   }
   .nav__link--util { color: var(--c-ink-faint); }
-  @media (min-width: 64rem) {
+  @media (min-width: 75rem) {
     /* PVL.ONE is a utility destination, not a section of this site. */
     .nav__link--util { font-size: var(--t-xs); }
   }
@@ -382,7 +382,11 @@
     border-block-end-color: transparent;
     pointer-events: none;
   }
-  .hero--home > * { position: relative; }
+  /* Lift the real content above the arc. Must EXCLUDE the arc itself:
+     `.hero--home > *` has the same specificity as `.hero__arc` and comes
+     later, so it was overriding position:absolute and dropping a 736px
+     block into the flow that pushed the whole hero below the fold. */
+  .hero--home > :not(.hero__arc) { position: relative; z-index: 1; }
   .hero__grid {
     display: grid;
     gap: var(--s-6);

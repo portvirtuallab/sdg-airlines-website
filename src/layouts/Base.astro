@@ -137,12 +137,20 @@ const current = (itemHref: string) =>
         });
         // A viewport that grows past the breakpoint must not leave the
         // document stuck in the "open" state.
-        var mq = window.matchMedia("(min-width: 64rem)");
-        (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(
-          function () {
-            if (mq.matches) setOpen(false);
-          }
-        );
+        //
+        // This asks the BUTTON whether it is still on screen rather than
+        // repeating the breakpoint here. A hard-coded media query would
+        // silently drift the moment the CSS breakpoint moves, and between
+        // the two values the menu would close while the toggle was still
+        // the only way to open it.
+        var resizeTimer;
+        window.addEventListener("resize", function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            var toggleHidden = btn.offsetParent === null;
+            if (toggleHidden) setOpen(false);
+          }, 150);
+        });
       })();
     </script>
 

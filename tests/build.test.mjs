@@ -156,6 +156,46 @@ test("every page has one h1, a unique title and a unique description", () => {
   assert.deepEqual(problems, [], problems.join("\n"));
 });
 
+test("the decorative hero arc is not dragged back into the layout", () => {
+  // Regression. `.hero--home > *` and `.hero__arc` have the SAME specificity,
+  // so a later `.hero--home > * { position: relative }` quietly overrode the
+  // arc's `position: absolute`. That dropped a 736px square into the flow and
+  // pushed the entire hero — heading, buttons, photo — below the fold on wide
+  // screens. It looked fine in a stale screenshot, which is why this is a
+  // test and not a note.
+  const css = allFiles
+    .filter((f) => f.endsWith(".css"))
+    .map((f) => readFileSync(f, "utf8"))
+    .join("\n");
+
+  assert.ok(css.length > 0, "no CSS was emitted");
+  assert.ok(
+    !/\.hero--home\s*>\s*\*/.test(css),
+    "`.hero--home > *` matches the decorative arc too and overrides its positioning — scope it with :not(.hero__arc)"
+  );
+  assert.ok(
+    /\.hero__arc\{[^}]*position:absolute/.test(css.replace(/\s+/g, "")) ||
+      /\.hero__arc\s*\{[^}]*position:\s*absolute/.test(css),
+    "the hero arc must stay absolutely positioned"
+  );
+});
+
+test("the nav breakpoint is not hard-coded in the menu script", () => {
+  // The CSS breakpoint and a matchMedia() copy of it drifted apart once
+  // already: between the two values the menu closed itself while the toggle
+  // was still the only way to open it. The script now asks the button
+  // whether it is visible instead.
+  const layouts = htmlFiles
+    .filter((f) => !readFileSync(f, "utf8").includes('http-equiv="refresh"'))
+    .map((f) => readFileSync(f, "utf8"));
+  const offenders = layouts.filter((h) => /matchMedia\(\s*["']\(min-width/.test(h));
+  assert.equal(
+    offenders.length,
+    0,
+    "the menu script hard-codes a breakpoint; derive it from the toggle's visibility instead"
+  );
+});
+
 test("a 404 page was emitted at the artifact root", () => {
   assert.ok(existsSync(join(DIST, "404.html")), "GitHub Pages serves /404.html — it is missing");
 });
