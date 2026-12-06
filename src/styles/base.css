@@ -353,6 +353,36 @@
 
   /* ── Hero ───────────────────────────────────────────────────────── */
   .hero { padding-block: var(--s-8) var(--s-7); }
+
+  /* The homepage hero sits on a sky wash that fades back into the page,
+     so the fold is a gradient rather than a hard edge. */
+  .hero--home {
+    background: var(--grad-sky);
+    border-block-end: 1px solid var(--c-line);
+    position: relative;
+    overflow: clip;
+  }
+  .hero--home h1 { font-size: var(--t-4xl); }
+  /* A single arc of brand cyan behind the composition — the flight path
+     the rest of the site is about. Decorative, so it is hidden from
+     assistive technology and from print. */
+  /* Below tablet the arc only clips to a stray stroke beside the heading,
+     which reads as a rendering fault rather than as a motif. */
+  .hero__arc { display: none; }
+  @media (min-width: 62rem) { .hero__arc { display: block; } }
+  .hero__arc {
+    position: absolute;
+    inset-block-start: -18%;
+    inset-inline-end: -12%;
+    inline-size: min(46rem, 70%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--c-brand-cyan) 30%, transparent);
+    border-inline-start-color: transparent;
+    border-block-end-color: transparent;
+    pointer-events: none;
+  }
+  .hero--home > * { position: relative; }
   .hero__grid {
     display: grid;
     gap: var(--s-6);
@@ -418,10 +448,11 @@
 
   /* ── Departure board ────────────────────────────────────────────── */
   .board {
-    background: var(--c-board);
+    background: var(--grad-board);
     color: var(--c-board-ink);
     border-radius: var(--r-lg);
     overflow: clip;
+    box-shadow: var(--e-2);
   }
   .board__head {
     display: flex;
@@ -577,6 +608,188 @@
     block-size: 4px;
     background: linear-gradient(90deg, var(--c-brand-cyan), var(--c-brand-navy));
   }
+
+  /* ── Section headers ───────────────────────────────────────────────
+     A short cyan rule above the heading. One motif, used everywhere, so
+     sections read as a series rather than as separate pages.          */
+  .sectionhead { margin-block-end: var(--s-5); }
+  .sectionhead::before {
+    content: "";
+    display: block;
+    inline-size: 3.5rem;
+    block-size: 3px;
+    border-radius: 2px;
+    background: var(--grad-rule);
+    margin-block-end: var(--s-3);
+  }
+  .sectionhead p { color: var(--c-ink-muted); margin-block-start: var(--s-3); }
+
+  /* ── Figures band ──────────────────────────────────────────────────
+     Real, sourced counts — not live status. The source line underneath
+     is part of the component, so a number can never appear without it. */
+  .figures {
+    display: grid;
+    gap: 1px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    background: var(--c-line);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    overflow: clip;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .figure-cell {
+    background: var(--c-surface);
+    background-image: var(--tex-hatch);
+    padding: var(--s-5) var(--s-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    max-width: none;
+  }
+  .figure-cell__value {
+    font-family: var(--font-mono);
+    font-size: var(--t-2xl);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-ink);
+  }
+  .figure-cell__label {
+    font-size: var(--t-sm);
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+  .figure-cell__note { font-size: var(--t-xs); color: var(--c-ink-faint); }
+
+  /* ── Service cards ─────────────────────────────────────────────────
+     The six services are the spine of the network, so they get an
+     identity rather than a table row. The emblem initial is set in the
+     brand gradient; no per-service colour is invented.               */
+  .services {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .service {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-5);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    overflow: clip;
+    transition: border-color var(--dur-fast) var(--ease),
+                box-shadow var(--dur) var(--ease),
+                transform var(--dur) var(--ease);
+  }
+  .service::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 3px;
+    background: var(--grad-brand);
+    opacity: 0.55;
+    transition: opacity var(--dur) var(--ease);
+  }
+  .service:hover { border-color: var(--c-line-strong); box-shadow: var(--e-2); }
+  .service:hover::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .service:hover { transform: translateY(-2px); }
+  }
+  .service__emblem {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--r-md);
+    background: var(--grad-brand);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: var(--t-lg);
+    font-weight: 700;
+  }
+  .service__name { font-size: var(--t-lg); font-weight: 660; line-height: 1.15; }
+  .service__name a { color: var(--c-ink); text-decoration: none; }
+  .service__name a::after { content: ""; position: absolute; inset: 0; }
+  .service__name a:hover { color: var(--c-signal); }
+  .service__region {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    color: var(--c-ink-faint);
+    font-weight: 600;
+  }
+  .service__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    margin: 0;
+    font-size: var(--t-sm);
+    color: var(--c-ink-muted);
+  }
+  .service__facts div { display: flex; gap: var(--s-2); align-items: baseline; }
+  .service__facts dt { font-size: var(--t-xs); color: var(--c-ink-faint); }
+  .service__facts dd { margin: 0; font-family: var(--font-mono); font-weight: 650; color: var(--c-ink); }
+
+  /* ── Step flow ─────────────────────────────────────────────────────
+     The order a PVL case is worked. Numbered, connected, and legible as
+     a sequence rather than four unrelated cards.                      */
+  .steps {
+    display: grid;
+    gap: var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
+  }
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    padding-block-start: var(--s-6);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    counter-increment: step;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .step:hover { border-color: var(--c-line-strong); box-shadow: var(--e-2); }
+  .step::before {
+    content: counter(step);
+    position: absolute;
+    inset-block-start: calc(var(--s-5) * -0.5);
+    inset-inline-start: var(--s-5);
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: var(--r-pill);
+    background: var(--c-brand-navy);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: var(--t-sm);
+    font-weight: 700;
+    box-shadow: 0 0 0 4px var(--c-paper);
+  }
+  .step--ref::before { content: "★"; background: var(--c-signal); }
+  .step h3 { font-size: var(--t-lg); }
+  .step h3 a { color: var(--c-ink); text-decoration: none; }
+  .step h3 a::after { content: ""; position: absolute; inset: 0; }
+  .step h3 a:hover { color: var(--c-signal); }
+  .step p { color: var(--c-ink-muted); font-size: var(--t-sm); margin: 0; max-width: none; }
 
   /* ── Glossary ──────────────────────────────────────────────────────── */
   .glossary__heading {
@@ -957,6 +1170,72 @@
   /* Labels collide once the map is narrower than roughly a tablet column;
      the station list on the same page carries the identical data. */
   @container (max-width: 30rem) { .map__label { display: none; } }
+}
+
+/* ─────────────────────────── PRINT ────────────────────────────────
+   Learners print schedules, ULD tables and the glossary and take them
+   into an exercise. On paper the dark board is unreadable and costs a
+   cartridge, navigation is noise, and a link whose target is invisible
+   is useless — so targets are printed after the link text.          */
+@layer components {
+  @media print {
+    :root {
+      --c-paper: #fff;
+      --c-surface: #fff;
+      --c-surface-sunk: #fff;
+      --c-board: #fff;
+      --c-board-raised: #fff;
+      --c-board-ink: #000;
+      --c-board-muted: #333;
+      --c-board-signal: #000;
+      --c-ink: #000;
+      --c-ink-muted: #222;
+      --c-ink-faint: #444;
+      --c-line: #bbb;
+      --c-line-strong: #888;
+    }
+
+    .masthead,
+    .footer,
+    .filters,
+    .skip,
+    .navtoggle,
+    .hero__arc,
+    .crumbs,
+    .emptystate,
+    .resultcount { display: none !important; }
+
+    body { background: #fff; font-size: 10.5pt; }
+    .section, .section--tight, .hero { padding-block: var(--s-4); }
+    .shell, .shell--wide, .shell--prose { width: 100%; }
+
+    /* The board becomes a plain ruled table. */
+    .board, .opsbar, .card, .service, .step, .specsheet, .figures {
+      box-shadow: none !important;
+      background: #fff !important;
+      background-image: none !important;
+      border: 1px solid #bbb;
+    }
+    .board th { background: #eee; color: #000; }
+    .scroller { overflow: visible !important; }
+    table { break-inside: auto; }
+    tr { break-inside: avoid; }
+    thead { display: table-header-group; }
+
+    /* Keep headings with what they introduce. */
+    h1, h2, h3 { break-after: avoid; }
+    .glossary__entry, .figure-cell, .tail { break-inside: avoid; }
+
+    /* Print the destination of outbound links; internal ones are
+       meaningless on paper, so only external targets are shown. */
+    a[href^="http"]::after {
+      content: " (" attr(href) ")";
+      font-size: 0.85em;
+      color: #444;
+      word-break: break-all;
+    }
+    .media, .tail__media, .typecard__media, .bandshot, .map { break-inside: avoid; }
+  }
 }
 
 /* ────────────────────────── UTILITIES ─────────────────────────────── */

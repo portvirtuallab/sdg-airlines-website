@@ -47,6 +47,22 @@
     --c-line:           #dde4ef;
     --c-line-strong:    #bcc7da;
 
+    /* ── Signature surfaces ─────────────────────────────────────────
+       The brand cyan is too light to carry text, but it is exactly right
+       as a graphic. These are the only places it is allowed to be large. */
+    --grad-brand:     linear-gradient(135deg, var(--c-brand-cyan), var(--c-brand-navy));
+    --grad-rule:      linear-gradient(90deg, var(--c-brand-cyan), transparent);
+    --grad-board:     linear-gradient(165deg, #1b2440 0%, var(--c-board) 55%);
+    --grad-sky:       linear-gradient(180deg, #ffffff 0%, var(--c-paper) 40%, #eaf3f9 100%);
+
+    /* A faint repeating diagonal, used behind figure bands so a light
+       section has texture without needing an image. */
+    --tex-hatch: repeating-linear-gradient(
+      135deg,
+      transparent 0 14px,
+      color-mix(in srgb, var(--c-brand-cyan) 7%, transparent) 14px 15px
+    );
+
     /* ── State ──────────────────────────────────────────────────────── */
     --c-ok:             #1d6b43;  /* 5.2:1 on paper */
     --c-warn:           #8a5a00;  /* 5.1:1 on paper */

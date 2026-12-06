@@ -15,7 +15,11 @@ import {
   ROTATIONS,
   PROVENANCE,
   boardRows,
+  legsOf,
+  frequency,
+  airport,
 } from "../lib/network";
+import { GLOSSARY } from "../data/glossary";
 
 /** One representative departure per service — the whole board is a click away. */
 const preview = SERVICES.map(
@@ -23,6 +27,19 @@ const preview = SERVICES.map(
 ).filter((r): r is NonNullable<typeof r> => r != null);
 
 const tariffDate = PROVENANCE.generatedAt.slice(0, 10);
+const countries = new Set(AIRPORTS.map((a) => a.country)).size;
+
+/**
+ * Counts, not status. Every one is derived from the vendored dataset and
+ * carries the note that says so — the brief rules out live-looking counters,
+ * and a number with no source behind it is decoration.
+ */
+const figures = [
+  { value: String(AIRPORTS.length), label: "Stations", note: `Across ${countries} countries` },
+  { value: String(SERVICES.length), label: "Services", note: `${LEGS.length} scheduled legs` },
+  { value: LANES.length.toLocaleString("en"), label: "Published lanes", note: "Origin–destination pairs you can rate" },
+  { value: String(ROTATIONS.length), label: "Aircraft", note: "On fixed, repeating rotations" },
+];
 
 const directories = [
   {
@@ -38,7 +55,7 @@ const directories = [
   {
     title: "Fleet",
     href: "/fleet/",
-    body: "The simulated aircraft, their rotations and the ULDs each type accepts.",
+    body: "The simulated aircraft, their rotations, specifications and the ULDs each type accepts.",
   },
   {
     title: "Cargo services",
@@ -54,7 +71,9 @@ const directories = [
   description={SITE.description}
   path="/"
 >
-  <section class="hero">
+  <!-- ── Hero ──────────────────────────────────────────────────────── -->
+  <section class="hero hero--home">
+    <span class="hero__arc" aria-hidden="true"></span>
     <div class="shell shell--wide hero__grid">
       <div>
         <p class="eyebrow">Port Virtual Lab · Air cargo division</p>
@@ -101,12 +120,126 @@ const directories = [
     </div>
   </section>
 
-  <div class="shell shell--wide">
+  <!-- ── Operational entry points ──────────────────────────────────── -->
+  <div class="shell shell--wide" style="margin-block-start: calc(var(--s-7) * -1); position:relative; z-index:1">
     <OpsBar />
   </div>
 
+  <!-- ── Figures ───────────────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <ul class="figures">
+        {
+          figures.map((f) => (
+            <li class="figure-cell">
+              <span class="figure-cell__value">{f.value}</span>
+              <span class="figure-cell__label">{f.label}</span>
+              <span class="figure-cell__note">{f.note}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="text-xs faint">
+        Counts from the cargo rating desk dataset, generated {tariffDate}. These are published
+        figures, not live status — nothing on this site reports what is happening right now.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── Working a case ────────────────────────────────────────────── -->
   <section class="section">
     <div class="shell shell--wide">
+      <div class="sectionhead">
+        <h2>Working through a case</h2>
+        <p>The order most PVL air export exercises follow.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <h3><a href={href("/routes-schedules/")}>Find the routing</a></h3>
+          <p>
+            Identify the origin and destination stations, the service that connects them and
+            the block time. Check the cut-off while you are there.
+          </p>
+        </li>
+        <li class="step">
+          <h3><a href={href("/quote/")}>Rate the shipment</a></h3>
+          <p>
+            Work out the chargeable weight, then get the rate line, surcharges and destination
+            charges from the rating desk. Print the result.
+          </p>
+        </li>
+        <li class="step">
+          <h3><a href={href("/master-awb/")}>Get the MAWB number</a></h3>
+          <p>
+            Request the Master Air Waybill number in the authorised workflow, then carry it
+            into your case documents. You will need your Team Name and PIN.
+          </p>
+        </li>
+        <li class="step step--ref">
+          <h3><a href={href("/resources/glossary/")}>Look anything up</a></h3>
+          <p>
+            {GLOSSARY.length} terms with their sources, the air waybill and Incoterms
+            downloads, ULD specifications and the invoice breakdown.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ── Services ──────────────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide">
+      <div class="sectionhead">
+        <h2>The services</h2>
+        <p>
+          Six fixed rotations connect the network. Each one is flown by an assigned aircraft,
+          which is what makes its schedule repeat.
+        </p>
+      </div>
+      <ul class="services">
+        {
+          SERVICES.map((s) => {
+            const legs = legsOf(s.service);
+            const hub = airport(s.hub);
+            return (
+              <li class="service">
+                <span class="service__emblem" aria-hidden="true">
+                  {s.emblem.slice(0, 2)}
+                </span>
+                <div>
+                  <p class="service__region">{s.service}</p>
+                  <h3 class="service__name">
+                    <a href={href(`/routes-schedules/${s.id}/`)}>{s.emblem}</a>
+                  </h3>
+                </div>
+                <dl class="service__facts">
+                  <div>
+                    <dt>Hub</dt>
+                    <dd>{s.hub}</dd>
+                  </div>
+                  <div>
+                    <dt>Legs</dt>
+                    <dd>{legs.length}</dd>
+                  </div>
+                </dl>
+                <p class="text-xs faint" style="margin:0">
+                  {hub ? hub.city : s.hub} · {frequency(s.service)}
+                </p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Schedule preview ──────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide stack-4">
+      <div class="sectionhead">
+        <h2>Schedule preview</h2>
+        <p>One departure from each service. Times are the published rotation, in local time.</p>
+      </div>
       <DepartureBoard
         rows={preview}
         title="Schedule preview"
@@ -114,7 +247,7 @@ const directories = [
         showAircraft={true}
         caption="One departure from each service, showing flight number, route, scheduled local departure and arrival, block time and the day of the rotation cycle."
       />
-      <p style="margin-block-start: var(--s-4)">
+      <p>
         <a class="btn btn--secondary" href={href("/routes-schedules/")}>
           See all {LEGS.length} legs
         </a>
@@ -122,27 +255,28 @@ const directories = [
     </div>
   </section>
 
+  <!-- ── Network ───────────────────────────────────────────────────── -->
   <section class="section--tight">
-    <div class="shell shell--wide stack-5">
+    <div class="shell shell--wide">
       <div class="hero__grid" style="align-items:center">
-        <div class="stack-4">
-          <p class="eyebrow" style="margin:0">The network</p>
-          <h2>{AIRPORTS.length} stations, {SERVICES.length} services</h2>
-          <p class="muted">
-            {LANES.length} lanes are published between these stations, each with its own
-            rate, and every station has its own schedule of arrival charges. The map is a
-            schematic built from the real airport coordinates — every station on it is also
-            a row on the network page.
-          </p>
-          <p>
-            <a class="btn btn--secondary" href={href("/network/")}>Browse the network</a>
-          </p>
+        <div>
+          <div class="sectionhead">
+            <h2>{AIRPORTS.length} stations, {countries} countries</h2>
+            <p>
+              {LANES.length} lanes are published between these stations, each with its own
+              rate, and every station has its own schedule of arrival charges. The map is a
+              schematic built from the real airport coordinates — every station on it is also
+              a row on the network page.
+            </p>
+          </div>
+          <a class="btn btn--secondary" href={href("/network/")}>Browse the network</a>
         </div>
         <NetworkMap />
       </div>
     </div>
   </section>
 
+  <!-- ── Fleet band ────────────────────────────────────────────────── -->
   <section class="section--tight">
     <div class="shell shell--wide">
       <figure class="bandshot">
@@ -164,12 +298,13 @@ const directories = [
     </div>
   </section>
 
+  <!-- ── Directories ───────────────────────────────────────────────── -->
   <section class="section--tight">
     <div class="shell shell--wide">
-      <h2>Directories</h2>
-      <p class="muted" style="margin-block-end: var(--s-5)">
-        The operational data behind the simulation, sourced from the cargo rating desk.
-      </p>
+      <div class="sectionhead">
+        <h2>Directories</h2>
+        <p>The operational data behind the simulation, sourced from the cargo rating desk.</p>
+      </div>
       <ul class="cards">
         {
           directories.map((d) => (
@@ -180,49 +315,6 @@ const directories = [
           ))
         }
       </ul>
-    </div>
-  </section>
-
-  <section class="section--tight">
-    <div class="shell shell--wide">
-      <h2>Working through a case</h2>
-      <p class="muted" style="margin-block-end: var(--s-5)">
-        The order most PVL air export exercises follow.
-      </p>
-      <ol class="cards" style="counter-reset: step">
-        <li class="card">
-          <p class="eyebrow">Step 1</p>
-          <h3><a href={href("/routes-schedules/")}>Find the routing</a></h3>
-          <p>
-            Identify the origin and destination stations, the service that connects them and
-            the block time.
-          </p>
-        </li>
-        <li class="card">
-          <p class="eyebrow">Step 2</p>
-          <h3><a href={href("/quote/")}>Rate the shipment</a></h3>
-          <p>
-            Work out the chargeable weight and get the rate line, surcharges and destination
-            charges from the rating desk.
-          </p>
-        </li>
-        <li class="card">
-          <p class="eyebrow">Step 3</p>
-          <h3><a href={href("/master-awb/")}>Get the MAWB number</a></h3>
-          <p>
-            Request the Master Air Waybill number in the authorised Port Virtual Lab
-            workflow, then carry it into your case documents.
-          </p>
-        </li>
-        <li class="card">
-          <p class="eyebrow">Reference</p>
-          <h3><a href={href("/resources/")}>Resources</a></h3>
-          <p>
-            Air waybill and Incoterms downloads, ULD specifications, the invoice breakdown
-            and the air cargo glossary.
-          </p>
-        </li>
-      </ol>
     </div>
   </section>
 </Base>
