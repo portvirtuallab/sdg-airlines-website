@@ -174,6 +174,21 @@ What is now in the repository, under `src/assets/`:
 All are processed through Astro's image pipeline, which emits responsive WebP with explicit
 dimensions. The two spec-sheet images were 1.4 MB PNGs; they come out at 35–113 KB.
 
+### Namesake portraits
+
+The eleven aircraft namesake cards were migrated from the legacy fleet page on 8 December 2026,
+with their biographies. Ten are portraits of historical figures.
+
+The eleventh, **Olivia**, is a photograph of an identifiable child — the director's
+granddaughter, per the acknowledgements on the Escola Europea page. It was raised explicitly
+rather than migrated silently. **The product owner confirmed on 8 December 2026 that it should
+stay**, on the grounds that it was already published on the legacy site.
+
+Recorded here because it is a decision about republishing a minor's photograph, and the record
+of who took it should not live only in a chat log. To reverse it later, replace
+`src/assets/namesakes/olivia.png` with artwork carrying no photograph — the card layout needs
+no change.
+
 ### Palette
 
 Sampled from the supplied logo artwork rather than guessed:
