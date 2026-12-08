@@ -4,6 +4,7 @@ import Base from "../../layouts/Base.astro";
 import { href } from "../../lib/site";
 import { ROTATIONS, SERVICES, fleetTypes, PROVENANCE } from "../../lib/network";
 import { specSheet } from "../../data/fleet-specs";
+import { NAMESAKES, namesakeFor } from "../../data/namesakes";
 
 import typeAtr from "../../assets/fleet/type-atr-72-600f.png";
 import typeA321 from "../../assets/fleet/type-a321p2f.png";
@@ -189,6 +190,14 @@ const named = ROTATIONS.slice().sort((a, b) => a.aircraft.localeCompare(b.aircra
                 <div class="tail__body">
                   <span class="tail__reg">{r.tail}</span>
                   <span class="tail__name">{r.aircraft}</span>
+                  {
+                    /* Say who she was, right where the name appears. */
+                    namesakeFor(r.tail)?.fullName && (
+                      <span class="text-xs faint">
+                        named after {namesakeFor(r.tail)!.fullName}
+                      </span>
+                    )
+                  }
                   <span class="tail__model">{r.model}</span>
                   <span class="text-xs faint">
                     {r.services.map((s, i) => {
@@ -218,6 +227,81 @@ const named = ROTATIONS.slice().sort((a, b) => a.aircraft.localeCompare(b.aircra
         but the picture is not of that registration. No aircraft is represented by a different
         type.
       </p>
+    </div>
+  </section>
+
+  <!-- ── Namesakes ────────────────────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide stack-5">
+      <div class="sectionhead">
+        <h2>Who the aircraft are named after</h2>
+        <p>
+          Every aircraft carries the name of a woman in music — composers, conductors and
+          pianists, most of them written out of the repertoire in their own lifetime. One
+          exception, and it is the first aircraft in the fleet.
+        </p>
+      </div>
+
+      <ul class="namesakes">
+        {
+          NAMESAKES.map((n) => {
+            const flying = ROTATIONS.some((r) => r.tail === n.tail);
+            return (
+              <li class="namesake">
+                <div class="namesake__portrait">
+                  <Image
+                    src={n.portrait}
+                    alt={n.alt}
+                    widths={[320, 640]}
+                    sizes="(min-width: 64rem) 20rem, 92vw"
+                    loading="lazy"
+                  />
+                </div>
+                <div style="margin-block-start: var(--s-4)">
+                  <p class="namesake__name">{n.name}</p>
+                  {n.fullName && (
+                    <p class="namesake__full">
+                      {n.fullName}{n.lived && <span class="faint"> · {n.lived}</span>}
+                    </p>
+                  )}
+                </div>
+                <p class="namesake__meta">
+                  <span class="namesake__tail">{n.tail}</span>
+                  <span>{n.model}</span>
+                </p>
+                <span class={`namesake__status${flying ? " namesake__status--flying" : ""}`}>
+                  {flying ? "In the rotation" : "Not in the current rotation"}
+                </span>
+                <p class="namesake__bio">{n.bio}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+
+      <p class="text-xs faint">
+        Eleven aircraft are named on the airline's own fleet material. The operational dataset
+        schedules {ROTATIONS.length} of them; the rest carry no rotation, so they have no
+        schedule and cannot be rated. One aircraft in the dataset,
+        {" "}<span class="code">CA-SDLL</span> “Maria”, has no namesake published — see the
+        content audit.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── Name the next aircraft ───────────────────────────────────── -->
+  <section class="section--tight">
+    <div class="shell shell--wide">
+      <div class="namecall">
+        <p class="eyebrow">Our next aircraft needs a name</p>
+        <h2>Suggest who it should be</h2>
+        <p>
+          The fleet is growing. Write to us with your idea and a short note on why that person
+          should be part of it — the only rule the fleet has kept so far is that she was a
+          musician the repertoire forgot.
+        </p>
+        <a class="btn btn--secondary" href={href("/about/contact/")}>Send a suggestion</a>
+      </div>
     </div>
   </section>
 

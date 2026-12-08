@@ -851,6 +851,100 @@
     margin-inline-end: var(--s-2);
   }
 
+  /* ── Namesakes ──────────────────────────────────────────────────────
+     Who each aircraft is named after. Portrait, registration, and the
+     short biography. The portrait is the point, so it leads.          */
+  .namesakes {
+    display: grid;
+    gap: var(--s-5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .namesake {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--r-lg);
+    overflow: clip;
+    max-width: none;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .namesake:hover { border-color: var(--c-line-strong); box-shadow: var(--e-2); }
+  .namesake > :not(.namesake__portrait) { margin-inline: var(--s-5); }
+  .namesake > :last-child { margin-block-end: var(--s-5); }
+
+  /* The artwork is a square brand card with the portrait inset in one
+     corner, so it is shown WHOLE. Cropping it to a circle centred the
+     logo and cut the face off — which is the opposite of the point. */
+  .namesake__portrait {
+    aspect-ratio: 1;
+    inline-size: 100%;
+    background: var(--c-brand-navy);
+  }
+  .namesake__portrait img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .namesake__name { font-size: var(--t-lg); font-weight: 660; line-height: 1.15; }
+  .namesake__full { font-size: var(--t-sm); color: var(--c-ink-muted); }
+  .namesake__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    letter-spacing: var(--tr-code);
+    color: var(--c-ink-faint);
+  }
+  .namesake__tail { color: var(--c-signal); font-weight: 700; }
+  .namesake__bio { font-size: var(--t-sm); color: var(--c-ink-muted); margin: 0; max-width: none; }
+
+  /* Marks an aircraft that carries no schedule in the current dataset. */
+  .namesake__status {
+    align-self: flex-start;
+    padding: 0.1rem var(--s-2);
+    border-radius: var(--r-sm);
+    background: var(--c-surface-sunk);
+    color: var(--c-ink-faint);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .namesake__status--flying { background: var(--c-signal-wash); color: var(--c-signal-strong); }
+
+  /* ── Call for a name ───────────────────────────────────────────────── */
+  .namecall {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    align-items: flex-start;
+    padding: var(--s-6);
+    border-radius: var(--r-xl);
+    background: var(--grad-board);
+    color: var(--c-board-ink);
+    background-image: var(--grad-board), var(--tex-hatch);
+  }
+  .namecall h2 { color: var(--c-board-ink); }
+  .namecall p { color: var(--c-board-muted); max-width: 58ch; margin: 0; }
+  .namecall .eyebrow { color: var(--c-board-signal); margin: 0; }
+  .namecall .btn--secondary {
+    background: transparent;
+    border-color: var(--c-board-line);
+    color: var(--c-board-ink);
+  }
+  .namecall .btn--secondary:hover { background: var(--c-board-raised); color: var(--c-board-ink); }
+  .namecall a:focus-visible { outline-color: var(--focus-c-on-dark); }
+
   /* ── Photo gallery ─────────────────────────────────────────────────── */
   .gallery {
     display: grid;
