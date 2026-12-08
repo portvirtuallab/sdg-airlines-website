@@ -17,6 +17,13 @@ export interface Spec {
   value: string | null;
   /** Shown beside the value when the source figure cannot be right. */
   note?: string;
+  /**
+   * Where the figure comes from.
+   *   legacy       — the SDG Airlines sheet, reproduced as published
+   *   manufacturer — the real aircraft, from ATR or Airbus
+   *   simulation   — a parameter of the simulation, not a real spec
+   */
+  from?: "legacy" | "manufacturer" | "simulation";
 }
 
 export interface FleetSpecSheet {
@@ -28,6 +35,24 @@ export interface FleetSpecSheet {
 
 const LEGACY_FLEET_PAGE =
   "https://sites.google.com/playpcs.com/sdg-airlines/networkfleet/our-fleet";
+
+/**
+ * Manufacturer references, checked 8 December 2026.
+ *
+ * Most of what the SDG sheets publish is simply the real aircraft, and the
+ * real aircraft is documented by the people who build it. Where a sheet and
+ * the manufacturer disagree on a PHYSICAL figure, the manufacturer wins and
+ * the discrepancy is stated beside the value — that is citing, not inventing.
+ *
+ * The ATR 72-600F sheet was checked line by line against ATR's own figures
+ * and is correct throughout: 27.05 m span, 27.17 m length, 23,000 kg MTOW,
+ * 22,350 kg MLW, 9.2 t payload, 75 m³ gross volume, 1,030 NM on maximum
+ * volumetric payload. Nothing there needed changing.
+ */
+export const MANUFACTURER_SOURCES = [
+  { label: "ATR 72-600F — ATR", url: "https://www.atr-aircraft.com/our-aircraft/atr-72-600f-freighter/" },
+  { label: "A321P2F — Airbus", url: "https://aircraft.airbus.com/en/aircraft/freighters/a321p2f" },
+];
 
 export const FLEET_SPECS: FleetSpecSheet[] = [
   {
@@ -51,8 +76,9 @@ export const FLEET_SPECS: FleetSpecSheet[] = [
       {
         label: "Environmental performance",
         value: "CO₂/100 kg — 54 g 0.12",
+        from: "simulation",
         note:
-          "The source prints this same figure for every type, so it cannot be type-specific.",
+          "Printed identically for every type, so it is a simulation parameter rather than an aircraft specification. Needs the product owner — AUDIT.md Q8.",
       },
     ],
     uld: ['7 × LD-3', '5 × 88" × 108" pallets', '9 × 88" × 62" pallets'],
@@ -67,16 +93,19 @@ export const FLEET_SPECS: FleetSpecSheet[] = [
       { label: "Maximum structural payload", value: "27,000 kg" },
       { label: "Maximum fuel load", value: "30,030 kg" },
       {
-        label: "Gross volume",
-        value: "27 tonnes",
-        note: "The source gives a weight where a volume belongs.",
+        label: "Containerised volume",
+        value: "208 m³",
+        from: "manufacturer",
+        note:
+          'Airbus figure. The SDG sheet printed "27 tonnes" here, which is the payload repeated into the volume row.',
       },
       { label: "Overall length", value: "44.17 m" },
       {
         label: "Wingspan",
-        value: "122.08 m",
+        value: "35.80 m",
+        from: "manufacturer",
         note:
-          "This cannot be metres — an A321 spans roughly 36 m. The source does not say what unit is meant.",
+          'Airbus publishes 117 ft 5 in. The SDG sheet printed "122.08 m", which is not possible for an A321.',
       },
       { label: "Take-off distance (MTOW, ISA, SL)", value: "2,100 m" },
       {
@@ -89,8 +118,9 @@ export const FLEET_SPECS: FleetSpecSheet[] = [
       {
         label: "Environmental performance",
         value: "CO₂/100 kg — 54 g 0.12",
+        from: "simulation",
         note:
-          "The source prints this same figure for every type, so it cannot be type-specific.",
+          "Printed identically for every type, so it is a simulation parameter rather than an aircraft specification. Needs the product owner — AUDIT.md Q8.",
       },
     ],
   },

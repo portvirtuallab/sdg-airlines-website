@@ -1053,6 +1053,26 @@
   .specsheet td.num { white-space: nowrap; font-weight: 650; }
   .specsheet__note { color: var(--c-warn); font-size: var(--t-xs); max-inline-size: 34ch; }
 
+  /* Says where a figure came from, right beside it. */
+  .specsheet__tag {
+    display: inline-block;
+    margin-inline-start: var(--s-2);
+    padding: 0.05rem var(--s-2);
+    border-radius: var(--r-sm);
+    background: var(--c-signal-wash);
+    color: var(--c-signal-strong);
+    font-family: var(--font-mono);
+    font-size: 0.5625rem;
+    letter-spacing: var(--tr-code);
+    text-transform: uppercase;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .specsheet__tag--sim {
+    background: var(--c-surface-sunk);
+    color: var(--c-ink-muted);
+  }
+
   .sheetsource {
     border-block-start: 1px solid var(--c-line);
     padding: var(--s-4);

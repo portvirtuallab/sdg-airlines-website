@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import { href } from "../../lib/site";
 import { ROTATIONS, SERVICES, fleetTypes, PROVENANCE } from "../../lib/network";
-import { specSheet } from "../../data/fleet-specs";
+import { specSheet, MANUFACTURER_SOURCES } from "../../data/fleet-specs";
 import { NAMESAKES, namesakeFor } from "../../data/namesakes";
 
 import typeAtr from "../../assets/fleet/type-atr-72-600f.png";
@@ -355,11 +355,21 @@ const named = ROTATIONS.slice().sort((a, b) => a.aircraft.localeCompare(b.aircra
                         {sheet.specs.map((s) => (
                           <tr>
                             <th scope="row">{s.label}</th>
-                            <td class="num">{s.value ?? "—"}</td>
+                            <td class="num">
+                              {s.value ?? "—"}
+                              {s.from === "manufacturer" && (
+                                <span class="specsheet__tag">Manufacturer</span>
+                              )}
+                              {s.from === "simulation" && (
+                                <span class="specsheet__tag specsheet__tag--sim">
+                                  Simulation
+                                </span>
+                              )}
+                            </td>
                             <td class="specsheet__note">
                               {s.note && (
                                 <>
-                                  <span class="visually-hidden">Caveat: </span>
+                                  <span class="visually-hidden">Note: </span>
                                   {s.note}
                                 </>
                               )}
@@ -454,6 +464,31 @@ const named = ROTATIONS.slice().sort((a, b) => a.aircraft.localeCompare(b.aircra
         that moves them is on
         {" "}<a href={href("/resources/ground-equipment/")}>ground handling equipment</a>.
       </p>
+
+      <h2>Where these figures come from</h2>
+      <p>
+        Most of what these sheets publish is simply the real aircraft, and the real aircraft is
+        documented by the people who build it. The <strong>ATR 72-600F</strong> sheet was
+        checked line by line against ATR's own figures and is correct throughout.
+      </p>
+      <p>
+        The <strong>A321P2F</strong> sheet had two cells that could not be right: a wingspan of
+        122.08 m, and a "gross volume" given in tonnes. Both are corrected here from Airbus,
+        marked <strong>Manufacturer</strong>, with what the SDG sheet said noted beside them.
+        That is citing a source, not inventing a number.
+      </p>
+      <p>
+        One figure is <strong>not</strong> a specification at all: the environmental performance
+        line is printed identically for every type, so it is a parameter of the simulation. That
+        one still needs the product owner.
+      </p>
+      <ul>
+        {
+          MANUFACTURER_SOURCES.map((s) => (
+            <li><a href={s.url}>{s.label}</a></li>
+          ))
+        }
+      </ul>
 
       <h2>A note on registrations</h2>
       <p>
